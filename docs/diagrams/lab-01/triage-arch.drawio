@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="lab-01-triage-arch" name="Lab 01 工单智能分诊架构">
+    <mxGraphModel dx="1060" dy="660" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1020" pageHeight="620" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Layer 1: 调用入口与双层测试 (y=24, h=96) -->
+        <mxCell id="lane_entry" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#f8fafc;strokeColor=#94a3b8;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="24" width="960" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_entry" value="01 入口与&#xa;验证层" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#1e293b;" vertex="1" parent="lane_entry">
+          <mxGeometry x="16" y="17" width="132" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="node_cli" value="Rich 实跑 CLI (cli.py)&#xa;normal / recovery / lcel 三场景" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#0f172a;" vertex="1" parent="lane_entry">
+          <mxGeometry x="176" y="17" width="236" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="node_offline" value="离线确定性单测 (pytest)&#xa;ScriptedToolChatModel 零网回归" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#0f172a;" vertex="1" parent="lane_entry">
+          <mxGeometry x="442" y="17" width="236" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="node_lcel" value="LCEL 轻量原语对照&#xa;prompt | with_structured_output" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#0f172a;" vertex="1" parent="lane_entry">
+          <mxGeometry x="708" y="17" width="236" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 2: LangChain 1.7 Agent 编排层 (y=174, h=96, gap=54) -->
+        <mxCell id="lane_agent" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#eef2ff;strokeColor=#6366f1;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="174" width="960" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_agent" value="02 Agent 编排&#xa;与契约收口层" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c7d2fe;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#312e81;" vertex="1" parent="lane_agent">
+          <mxGeometry x="16" y="17" width="132" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="node_create_agent" value="create_agent (LangChain 1.7)&#xa;多轮工具推理与错误自恢复循环" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0e7ff;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#1e1b4b;" vertex="1" parent="lane_agent">
+          <mxGeometry x="176" y="17" width="236" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="node_strategy" value="ToolStrategy 强类型收口&#xa;TicketTriageResult Pydantic 校验" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0e7ff;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#1e1b4b;" vertex="1" parent="lane_agent">
+          <mxGeometry x="442" y="17" width="236" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="node_trace" value="轨迹采集与前置脱敏&#xa;ToolCallTrace + redact_text()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#78350f;" vertex="1" parent="lane_agent">
+          <mxGeometry x="708" y="17" width="236" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 3: 强契约 @tool 工具层 (y=324, h=96, gap=54) -->
+        <mxCell id="lane_tools" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#ecfeff;strokeColor=#0891b2;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="324" width="960" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_tools" value="03 强契约&#xa;@tool 工具层" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a5f3fc;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#164e63;" vertex="1" parent="lane_tools">
+          <mxGeometry x="16" y="17" width="132" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="node_lookup" value="lookup_ticket&#xa;格式校验 · 错号返回纠错线索" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cffafe;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#083344;" vertex="1" parent="lane_tools">
+          <mxGeometry x="176" y="17" width="236" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="node_release" value="check_recent_release&#xa;查询近期变更与回滚目标版本" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cffafe;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#083344;" vertex="1" parent="lane_tools">
+          <mxGeometry x="442" y="17" width="236" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="node_owner" value="get_service_owner&#xa;查询值班负责人与审批 SLA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cffafe;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#083344;" vertex="1" parent="lane_tools">
+          <mxGeometry x="708" y="17" width="236" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 4: langchain_learning 模型工厂层 (y=474, h=96, gap=54) -->
+        <mxCell id="lane_factory" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#ecfdf5;strokeColor=#059669;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="474" width="960" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_factory" value="04 模型工厂&#xa;公共底座层" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a7f3d0;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_factory">
+          <mxGeometry x="16" y="17" width="132" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="node_fast" value="get_chat_model(tier=&quot;fast&quot;)&#xa;阿里云百炼 qwen3.8-flash" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fae5;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#064e3b;" vertex="1" parent="lane_factory">
+          <mxGeometry x="176" y="17" width="236" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="node_smart" value="get_chat_model(tier=&quot;smart&quot;)&#xa;qwen4-max · 按需 enable_thinking" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fae5;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#064e3b;" vertex="1" parent="lane_factory">
+          <mxGeometry x="442" y="17" width="236" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="node_compat" value="多厂商无缝切换与安全配置&#xa;OpenAI 兼容 / Ollama / SecretStr" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fae5;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#064e3b;" vertex="1" parent="lane_factory">
+          <mxGeometry x="708" y="17" width="236" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Edges: 全部位于纯空白走廊内，100% 零穿字零交叉 -->
+        <mxCell id="e_cli_agent" value="真实实跑" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="node_cli" target="node_create_agent">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_off_strat" value="注入替身" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#64748b;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="node_offline" target="node_strategy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_lcel_trace" value="脱敏输出" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#64748b;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="node_lcel" target="node_trace">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_agent_strat" value="收口" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="node_create_agent" target="node_strategy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_strat_trace" value="审计" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="node_strategy" target="node_trace">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_agent_lookup" value="查单与纠错" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="node_create_agent" target="node_lookup">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_strat_release" value="查发布变更" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="node_strategy" target="node_release">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_trace_owner" value="查值班与 SLA" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="node_trace" target="node_owner">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_lookup_fast" value="快速分诊" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="node_lookup" target="node_fast">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_release_smart" value="深度诊断" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="node_release" target="node_smart">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_owner_compat" value="Env Contract" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="node_owner" target="node_compat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

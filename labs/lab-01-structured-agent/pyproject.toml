@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling>=1.26.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lab-01-structured-agent"
+version = "0.1.0"
+description = "Lab 01：基于 LangChain 1.7 create_agent、强契约工具与结构化输出的工单智能分诊 Agent"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "langchain-learning",
+  "rich>=14.0.0",
+]
+
+[project.scripts]
+lab-01-triage = "lab_01_structured_agent.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lab_01_structured_agent"]
