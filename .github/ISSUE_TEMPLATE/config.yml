@@ -1,0 +1,14 @@
+# ==============================================================================
+# GitHub Issues 治理配置
+# ==============================================================================
+
+# 允许自由创建无模板 Issue（兼容 Wayfinder 决策地图与规划卡片）
+blank_issues_enabled: true
+
+contact_links:
+  - name: 💬 社区答疑与实践交流 (GitHub Discussions)
+    url: https://github.com/atengk/langchain-learning/discussions
+    about: 请在此交流 LangChain / LangGraph 实战问题与扩展方案。
+  - name: 📖 项目概览与文档入口 (README)
+    url: https://github.com/atengk/langchain-learning#readme
+    about: 查阅环境准备、双栈命令与渐进式实验单元路线。

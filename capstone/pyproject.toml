@@ -1,0 +1,15 @@
+[build-system]
+requires = ["hatchling>=1.26.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "opspilot-capstone"
+version = "0.1.0"
+description = "OpsPilot：企业级研发故障应急与变更审批多智能体综合实战（占位骨架）"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "langchain-learning",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/opspilot"]

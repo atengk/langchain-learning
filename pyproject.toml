@@ -1,0 +1,50 @@
+[project]
+name = "langchain-learning-workspace"
+version = "0.1.0"
+description = "面向工程开发者的 LangChain 与 LangGraph 生产级 AI Agent 渐进式实战教程单仓"
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3.5",
+  "pytest-asyncio>=0.25.0",
+  "ruff>=0.9.0",
+]
+
+[tool.uv.workspace]
+members = [
+  "packages/*",
+  "labs/*",
+  "capstone",
+]
+
+[tool.uv.sources]
+langchain-learning = { workspace = true }
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["packages/*/src", "labs/*/src", "capstone/src"]
+extend-exclude = [
+  "docs/.vitepress",
+  "node_modules",
+  ".venv",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["langchain_learning", "opspilot"]
+
+[tool.pytest.ini_options]
+testpaths = ["packages", "labs", "capstone"]
+norecursedirs = ["node_modules", "docs", ".venv", ".git", ".local-data"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-m 'not live'"
+markers = [
+  "live: 需要真实模型 API Key 或外部中间件的在线集成测试（默认跳过，使用 pytest -m live 运行）",
+]

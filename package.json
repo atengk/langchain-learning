@@ -1,0 +1,38 @@
+{
+  "name": "langchain-learning",
+  "version": "0.1.0",
+  "private": true,
+  "description": "面向工程开发者的 LangChain 与 LangGraph 生产级 AI Agent 渐进式实战教程仓库",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@11.21.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev docs",
+    "build": "vitepress build docs",
+    "preview": "vitepress preview docs",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs",
+    "commit": "bash scripts/commit.sh",
+    "release": "bash scripts/release.sh",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "minisearch": "^7.2.0",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@iconify-json/lucide": "^1.2.140",
+    "@shikijs/vitepress-twoslash": "^4.5.0",
+    "@unocss/preset-icons": "^66.0.0",
+    "@unocss/preset-uno": "^66.0.0",
+    "@vite-pwa/vitepress": "^1.1.0",
+    "markdown-it-mathjax3": "^4.3.2",
+    "markmap-lib": "^0.18.12",
+    "markmap-view": "^0.18.12",
+    "mermaid": "^12.1.0",
+    "typescript": "^5.7.3",
+    "unocss": "^66.0.0",
+    "vitepress": "^1.6.3"
+  }
+}

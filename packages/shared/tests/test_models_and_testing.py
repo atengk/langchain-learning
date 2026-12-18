@@ -1,0 +1,131 @@
+"""模型工厂、自封装重排器与离线测试替身的单元测试。
+
+@author Ateng
+@since 2026-12-18
+"""
+
+from __future__ import annotations
+
+import pytest
+from langchain_core.documents import Document
+from langchain_core.messages import AIMessage
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+
+from langchain_learning.config import Settings
+from langchain_learning.models import (
+    DashScopeV2Reranker,
+    LocalLexicalReranker,
+    get_chat_model,
+    get_embeddings,
+    get_reranker,
+)
+from langchain_learning.testing import DeterministicEmbeddings, ScriptedToolChatModel
+
+_ENV_KEYS = (
+    "DASHSCOPE_API_KEY",
+    "LLM_API_KEY",
+    "OPENAI_API_KEY",
+    "LLM_BASE_URL",
+    "LLM_FAST_MODEL",
+    "LLM_SMART_MODEL",
+    "LLM_VENDOR_HINT",
+    "EMBEDDING_BASE_URL",
+    "EMBEDDING_API_KEY",
+    "RERANK_PROVIDER",
+    "RERANK_API_KEY",
+)
+
+
+@pytest.fixture(autouse=True)
+def isolated_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """隔离宿主机环境变量确保离线单测 100% 确定一致。"""
+    for key in _ENV_KEYS:
+        monkeypatch.delenv(key, raising=False)
+
+
+def test_chat_model_dashscope_tiers_and_thinking_isolation() -> None:
+    """验证百炼端点正确切换 fast/smart 档位并仅对百炼注入 enable_thinking。"""
+    ds_settings = Settings(_env_file=None, DASHSCOPE_API_KEY="mock-ds-token")
+    fast_model = get_chat_model("fast", thinking=False, settings=ds_settings)
+    smart_model = get_chat_model("smart", thinking=True, settings=ds_settings)
+
+    assert isinstance(fast_model, ChatOpenAI)
+    assert isinstance(smart_model, ChatOpenAI)
+    assert fast_model.model_name == "qwen3.8-flash"
+    assert fast_model.extra_body == {"enable_thinking": False}
+    assert smart_model.model_name == "qwen4-max"
+    assert smart_model.extra_body == {"enable_thinking": True}
+
+    # 非百炼端点在默认 thinking=False 时严禁注入非标 enable_thinking 字段
+    compat_settings = Settings(
+        _env_file=None,
+        LLM_API_KEY="mock-openai-token",
+        LLM_BASE_URL="https://api.example.com/v1",
+    )
+    compat_model = get_chat_model("fast", settings=compat_settings)
+    assert isinstance(compat_model, ChatOpenAI)
+    assert not compat_model.extra_body
+
+
+def test_chat_model_missing_key_fails_fast_except_ollama() -> None:
+    """验证云端端点缺密钥立即 Fail-Fast，而本地 Ollama 允许免密启动。"""
+    empty = Settings(_env_file=None)
+    with pytest.raises(ValueError, match="DASHSCOPE_API_KEY"):
+        get_chat_model(settings=empty)
+
+    ollama_settings = Settings(
+        _env_file=None,
+        LLM_BASE_URL="http://127.0.0.1:11434/v1",
+    )
+    ollama_model = get_chat_model(settings=ollama_settings)
+    assert isinstance(ollama_model, ChatOpenAI)
+
+
+def test_embeddings_sets_dashscope_safe_defaults() -> None:
+    """验证向量模型默认关闭 tiktoken 预分词并限制单批 chunk_size=10。"""
+    settings = Settings(_env_file=None, DASHSCOPE_API_KEY="mock-ds-token")
+    emb = get_embeddings(settings=settings)
+
+    assert isinstance(emb, OpenAIEmbeddings)
+    assert emb.model == "text-embedding-v4"
+    assert emb.check_embedding_ctx_length is False
+    assert emb.chunk_size == 10
+    assert emb.dimensions == 1024
+
+
+def test_reranker_switches_between_local_fallback_and_dashscope_v2() -> None:
+    """验证重排器在无密钥时降级为本地词法重排，有密钥时启用自封装 DashScope v2。"""
+    no_key = Settings(_env_file=None)
+    local_reranker = get_reranker(top_n=2, settings=no_key)
+    assert isinstance(local_reranker, LocalLexicalReranker)
+
+    docs = [
+        Document(page_content="前端 CSS 暗黑主题变量说明"),
+        Document(page_content="支付网关连接池耗尽导致 P99 飙升的回滚 Runbook"),
+        Document(page_content="连接池监控指标告警阈值规范"),
+    ]
+    ranked = local_reranker.compress_documents(docs, query="支付网关连接池回滚")
+    assert len(ranked) == 2
+    assert "支付网关" in ranked[0].page_content
+    assert ranked[0].metadata["rerank_backend"] == "local-lexical"
+
+    with_key = Settings(_env_file=None, DASHSCOPE_API_KEY="mock-ds-token")
+    ds_reranker = get_reranker(top_n=3, settings=with_key)
+    assert isinstance(ds_reranker, DashScopeV2Reranker)
+    assert ds_reranker.model == "gte-rerank-v2"
+
+
+def test_offline_test_doubles_work_deterministically() -> None:
+    """验证脚本化模型替身与确定性伪向量替身均离线稳定工作。"""
+    fake_model = ScriptedToolChatModel.from_messages([AIMessage(content="ok")])
+    bound = fake_model.bind_tools([{"name": "demo_tool"}])
+    reply = bound.invoke("hello")
+
+    assert reply.content == "ok"
+    assert len(fake_model.invocations) == 1
+
+    emb = DeterministicEmbeddings(dimensions=8)
+    v1 = emb.embed_query("LangGraph")
+    v2 = emb.embed_query("LangGraph")
+    assert len(v1) == 8
+    assert v1 == v2
