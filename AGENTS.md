@@ -7,6 +7,7 @@
 仅在命中对应分支时读取目标文档，避免无谓消耗上下文：
 
 - **命名、术语或新增架构决策** → 读 [`CONTEXT.md`](./CONTEXT.md)（严格使用规范术语，规避 `_Avoid_` 同义词）与 [`docs/agents/domain.md`](./docs/agents/domain.md)。
+- **按块规划与推进剩余 Lab 02–16 / Capstone（`/grill-with-docs → /to-spec → /to-tickets → /implement`）** → 读 [`docs/agents/roadmap.md`](./docs/agents/roadmap.md)（6 块切分、前置底座依赖、垂直切片口径与测试接缝）。
 - **编写或修改 Lab / Capstone 源码、目录或教程正文** → 读 [`docs/agents/authoring-playbook.md`](./docs/agents/authoring-playbook.md)（6 段式模板、16 个 Lab 与 `OpsPilot` 蓝图、侧边栏规则）。
 - **绘制 Mermaid / Markmap / draw.io 图表或采集 CLI / Web / Trace 双模截图** → 读 [`docs/agents/visual-pipeline.md`](./docs/agents/visual-pipeline.md)（实测字体对齐、`draw.io.exe` 串行导出参数与 `<VpImage>` 规范）。
 - **扩展模型工厂、存储工厂、Env Contract 或离线测试替身** → 读 [`docs/adr/0001-model-storage-factory-and-fallback-contract.md`](./docs/adr/0001-model-storage-factory-and-fallback-contract.md) 与 [`docs/reference/env-contract.md`](./docs/reference/env-contract.md)。
