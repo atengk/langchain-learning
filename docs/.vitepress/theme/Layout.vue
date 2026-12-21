@@ -23,6 +23,7 @@ import VpShortcutsModal from './components/VpShortcutsModal.vue'
 import VpContributors from './components/VpContributors.vue'
 import VpZenHoverBar from './components/VpZenHoverBar.vue'
 import VpImageLightbox from './components/VpImageLightbox.vue'
+import VpTableDialog from './components/VpTableDialog.vue'
 import { useImageLightbox } from './composables/useImageLightbox'
 import { useCodeFolding } from './composables/useCodeFolding'
 import { useThemePalette } from './composables/useThemePalette'
@@ -193,6 +194,7 @@ if (showKeyboardShortcuts.value) {
       <VpShortcutsModal v-if="showKeyboardShortcuts" />
       <VpZenHoverBar v-if="showZenHoverBar" />
       <VpImageLightbox v-if="enableImageLightbox" />
+      <VpTableDialog />
     </template>
 
   </Layout>

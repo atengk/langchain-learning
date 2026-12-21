@@ -179,5 +179,113 @@ html.dark .light-only {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
+/* 4. Markmap 交互式思维导图深浅色高对比度适配 */
+.markmap-wrapper .markmap {
+  --markmap-text-color: #1e293b;
+  --markmap-code-bg: rgba(79, 70, 229, 0.08);
+  --markmap-code-color: #3730a3;
+  --markmap-circle-open-bg: #ffffff;
+  --markmap-a-color: var(--vp-c-brand-1);
+  --markmap-a-hover-color: var(--vp-c-brand-2);
+  --markmap-font: 400 14px/20px var(--vp-font-family-base, system-ui, -apple-system, sans-serif);
+}
+
+html.dark .markmap-wrapper .markmap,
+.markmap-wrapper.markmap-dark .markmap {
+  --markmap-text-color: #e2e8f0;
+  --markmap-code-bg: rgba(129, 140, 248, 0.18);
+  --markmap-code-color: #c7d2fe;
+  --markmap-circle-open-bg: #1e293b;
+  --markmap-a-color: #93c5fd;
+  --markmap-a-hover-color: #bfdbfe;
+}
+
+/* --------------------------------------------------------------------------
+ * 代码组多标签栏优化 (vp-code-group)
+ * 替换为自动换行胶囊分段标签栏，彻底消除粗重横向滚动条与右侧标签截断
+ * -------------------------------------------------------------------------- */
+.vp-doc .vp-code-group {
+  margin: 20px 0;
+  border-radius: 12px;
+  border: 1px solid var(--vp-c-divider);
+  background-color: var(--vp-code-block-bg);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+}
+
+.vp-doc .vp-code-group .tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  background-color: var(--vp-c-bg-alt);
+  border-bottom: 1px solid var(--vp-c-divider);
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.vp-doc .vp-code-group .tabs label {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  line-height: 1.45;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--vp-c-text-2);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vp-doc .vp-code-group .tabs label::after {
+  display: none;
+}
+
+.vp-doc .vp-code-group .tabs label:hover {
+  color: var(--vp-c-text-1);
+  background-color: color-mix(in oklab, var(--vp-c-bg) 65%, transparent);
+}
+
+.vp-doc .vp-code-group .tabs input:checked + label {
+  color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-bg);
+  border-color: color-mix(in oklab, var(--vp-c-brand-1) 28%, var(--vp-c-divider));
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.07);
+  font-weight: 600;
+}
+
+.vp-doc .vp-code-group .tabs input:focus-visible + label {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+.vp-doc .vp-code-group div[class*='language-'],
+.vp-doc .vp-code-group .vp-block {
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+
+@media (max-width: 640px) {
+  .vp-doc .vp-code-group {
+    margin: 16px -12px;
+    border-radius: 10px;
+  }
+
+  .vp-doc .vp-code-group .tabs {
+    gap: 5px;
+    padding: 7px 8px;
+  }
+
+  .vp-doc .vp-code-group .tabs label {
+    padding: 4px 10px;
+    font-size: 12.5px;
+  }
+}
+
 
 

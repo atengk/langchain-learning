@@ -90,21 +90,21 @@ const resolvedDark = computed(() => (props.dark ? withBase(props.dark) : ''))
   margin: 0 auto;
   max-width: 100%;
   height: auto;
-  border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
   border: 1px solid var(--vp-c-divider);
-  transition: box-shadow 0.2s;
+  transition: box-shadow 0.2s ease;
 }
 
 .vp-image-el:hover {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
 }
 
 .vp-image-caption {
-  margin-top: 8px;
+  margin-top: 10px;
   text-align: center;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   color: var(--vp-c-text-2);
-  line-height: 1.5;
+  line-height: 1.6;
 }
 </style>

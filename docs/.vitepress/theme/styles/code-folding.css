@@ -1,6 +1,5 @@
 /**
- * 超长代码块最大高度约束与极客纯净内滚动条样式规范
- * 借鉴 GitHub / Stripe / Vercel 现代技术文档体验，告别生硬遮罩与遮挡文字的展开胶囊
+ * 超长代码块最大高度约束、极客纯净内滚动条、软换行模式与防叠字工具栏规范
  * @author Ateng
  * @since 2026-09-27
  */
@@ -43,3 +42,214 @@ div[class*="language-"] pre {
   overflow-y: visible !important;
 }
 
+/* 4. 软换行模式（text/plaintext/txt/markdown/log 默认开启，任意代码块可通过右上角按钮切换）
+ * 统一锁定整数行高 24px 与 31px 行号内容槽（32px border-box 扣除 1px 右边框），
+ * 彻底消除不换行（.line-numbers-wrapper）与换行（.line::before）之间的中文字体累积偏移与 0.5px 水平抖动 */
+.vp-doc div[class*="language-"].line-numbers-mode pre code,
+.vp-doc div[class*="language-"].line-numbers-mode > .line-numbers-wrapper {
+  line-height: 24px !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.vp-doc div[class*="language-"].line-numbers-mode > .line-numbers-wrapper > .line-number {
+  display: inline-block;
+  height: 24px;
+  line-height: 24px;
+  vertical-align: top;
+}
+
+.vp-doc div[class*="language-"].line-numbers-mode pre code > .line {
+  line-height: 24px;
+}
+
+.vp-doc div[class*="language-"].vp-code-wrap {
+  padding-left: 0 !important;
+  overflow-x: hidden !important;
+}
+
+.vp-doc div[class*="language-"].vp-code-wrap > .line-numbers-wrapper {
+  display: none !important;
+}
+
+.vp-doc div[class*="language-"].vp-code-wrap pre {
+  position: relative;
+  overflow-x: hidden !important;
+  padding: 20px 0 !important;
+}
+
+/* 无行号模式：完全沿用原生 24px 左右内边距 */
+.vp-doc div[class*="language-"].vp-code-wrap pre code {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  padding: 0 24px !important;
+}
+
+/* 带行号模式：flex column 消除 <span class="line"> 之间字面 \n 导致的双倍行距；
+ * 行号槽严格对齐 VitePress 原生 32px border-box（内容区 31px 居中），
+ * 代码起始位置严格为 32px + 24px = 56px */
+.vp-doc div[class*="language-"].line-numbers-mode.vp-code-wrap pre::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 32px;
+  border-right: 1px solid var(--vp-code-block-divider-color);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.vp-doc div[class*="language-"].line-numbers-mode.vp-code-wrap pre code {
+  display: flex !important;
+  flex-direction: column;
+  counter-reset: vp-code-line var(--vp-code-line-start, 0);
+  width: 100% !important;
+  padding: 0 !important;
+}
+
+.vp-doc div[class*="language-"].line-numbers-mode.vp-code-wrap pre code > .line {
+  position: relative;
+  display: block;
+  counter-increment: vp-code-line;
+  padding-left: 56px;
+  padding-right: 24px;
+  min-height: 24px;
+  line-height: 24px !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+.vp-doc div[class*="language-"].line-numbers-mode.vp-code-wrap pre code > .line::before {
+  content: counter(vp-code-line);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 31px;
+  height: 24px;
+  text-align: center;
+  font-family: var(--vp-font-family-mono);
+  font-size: 1em;
+  line-height: 24px;
+  color: var(--vp-code-line-number-color);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* 5. 右上角操作区视觉防重叠：语言角标实体柔底 + 复制与换行按钮清晰并排 */
+.vp-doc div[class*="language-"] > span.lang {
+  top: 3px !important;
+  right: 10px !important;
+  padding: 0 6px;
+  border-radius: 4px;
+  background-color: color-mix(in oklab, var(--vp-code-block-bg) 90%, transparent);
+  backdrop-filter: blur(4px);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.45;
+  z-index: 3;
+  transition: opacity 0.15s ease !important;
+}
+
+.vp-doc div[class*="language-"]:hover > span.lang,
+.vp-doc div[class*="language-"]:focus-within > span.lang {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.vp-doc div[class*="language-"] > button.copy {
+  top: 8px !important;
+  right: 10px !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 7px !important;
+  z-index: 4;
+  background-color: var(--vp-code-copy-code-bg) !important;
+  border: 1px solid var(--vp-code-copy-code-border-color) !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  transition: opacity 0.15s ease, border-color 0.15s ease, background-color 0.15s ease !important;
+}
+
+.vp-doc div[class*="language-"] > button.copy.copied {
+  border-radius: 0 7px 7px 0 !important;
+}
+
+/* 自动换行切换按钮（紧邻复制按钮左侧，hover/聚焦时浮现，激活态微高亮） */
+.vp-doc div[class*="language-"] > button.vp-code-wrap-toggle {
+  position: absolute;
+  top: 8px;
+  right: 50px;
+  z-index: 4;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--vp-code-copy-code-border-color);
+  border-radius: 7px;
+  background-color: var(--vp-code-copy-code-bg);
+  color: var(--vp-c-text-2);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.vp-doc div[class*="language-"] > button.vp-code-wrap-toggle::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M3 12h15a3 3 0 1 1 0 6h-4'/%3E%3Cpolyline points='16 16 14 18 16 20'/%3E%3Cpath d='M3 18h7'/%3E%3C/svg%3E") no-repeat center / contain;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M3 12h15a3 3 0 1 1 0 6h-4'/%3E%3Cpolyline points='16 16 14 18 16 20'/%3E%3Cpath d='M3 18h7'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+.vp-doc div[class*="language-"]:hover > button.vp-code-wrap-toggle,
+.vp-doc div[class*="language-"] > button.vp-code-wrap-toggle:focus-visible,
+.vp-doc div[class*="language-"]:focus-within > button.vp-code-wrap-toggle {
+  opacity: 1;
+}
+
+.vp-doc div[class*="language-"] > button.vp-code-wrap-toggle:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-bg-elv);
+}
+
+.vp-doc div[class*="language-"] > button.vp-code-wrap-toggle.is-active {
+  border-color: color-mix(in oklab, var(--vp-c-brand-1) 55%, var(--vp-code-copy-code-border-color));
+  color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-brand-soft);
+}
+
+.vp-doc div[class*="language-"] > button.vp-code-wrap-toggle:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+/* 触控设备保持工具栏可见，方便直接点击复制与切换换行 */
+@media (hover: none), (pointer: coarse) {
+  .vp-doc div[class*="language-"] > span.lang {
+    opacity: 0;
+  }
+
+  .vp-doc div[class*="language-"] > button.copy,
+  .vp-doc div[class*="language-"] > button.vp-code-wrap-toggle {
+    opacity: 0.9;
+  }
+}
+
+/* 软换行代码块在有「已复制」气泡时微调换行按钮位置防碰撞 */
+.vp-doc div[class*="language-"] > button.copy.copied ~ button.vp-code-wrap-toggle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 高对比度 Forced Colors 兼容 */
+@media (forced-colors: active) {
+  .vp-doc div[class*="language-"] > button.vp-code-wrap-toggle.is-active {
+    outline: 2px solid Highlight;
+  }
+}

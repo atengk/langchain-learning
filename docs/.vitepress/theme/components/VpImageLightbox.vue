@@ -6,7 +6,7 @@
 -->
 
 <script setup lang="ts">
-import { ref, computed, watch, onUnmounted } from 'vue'
+import { ref, computed, watch, onUnmounted, nextTick } from 'vue'
 import { useImageLightbox } from '../composables/useImageLightbox'
 
 const MIN_ZOOM = 0.25
@@ -34,6 +34,8 @@ const didDrag = ref(false)
 const copied = ref(false)
 const toastMessage = ref('')
 
+const closeBtnRef = ref<HTMLButtonElement | null>(null)
+let lastFocusedBeforeModal: HTMLElement | null = null
 const activePointers = new Map<number, { x: number; y: number }>()
 let pointerStart = { x: 0, y: 0 }
 let panStart = { x: 0, y: 0 }
@@ -49,8 +51,10 @@ const isNearOneToOne = computed(() => Math.abs(zoomScale.value - 1.0) < 0.04)
 const hoverBadgeStyle = computed(() => {
   const hovered = hoveredTarget.value
   if (!hovered || typeof window === 'undefined') return null
-  const rightOffset = Math.max(window.innerWidth - hovered.rect.right + 10, 8)
-  const topOffset = Math.max(hovered.rect.top + 10, 8)
+  // 若图片顶部已滚入固定导航栏（约 64px）下方，自动避让至可见安全区；整图几乎离开视口则隐藏
+  if (hovered.rect.top + hovered.rect.height < 96) return null
+  const rightOffset = Math.max(window.innerWidth - hovered.rect.right + 10, 12)
+  const topOffset = Math.max(hovered.rect.top + 10, 72)
   return {
     top: `${topOffset}px`,
     right: `${rightOffset}px`,
@@ -457,9 +461,14 @@ watch(
 watch(isOpen, (open) => {
   if (typeof window === 'undefined') return
   if (open) {
+    lastFocusedBeforeModal =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
     document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', handleWindowKeyDown, { capture: true })
     window.addEventListener('resize', handleWindowResize)
+    nextTick(() => {
+      closeBtnRef.value?.focus()
+    })
   } else {
     document.body.style.overflow = ''
     window.removeEventListener('keydown', handleWindowKeyDown, { capture: true })
@@ -467,6 +476,10 @@ watch(isOpen, (open) => {
     activePointers.clear()
     isDragging.value = false
     toastMessage.value = ''
+    nextTick(() => {
+      lastFocusedBeforeModal?.focus?.()
+      lastFocusedBeforeModal = null
+    })
   }
 })
 
@@ -529,50 +542,59 @@ onUnmounted(() => {
           <div class="lightbox-divider" />
 
           <div class="lightbox-tools">
-            <button type="button" class="lightbox-btn" title="缩小 (-)" @click="zoomOut">
-              <span class="i-lucide-zoom-out" />
+            <button type="button" class="lightbox-btn" title="缩小 (-)" aria-label="缩小" @click="zoomOut">
+              <span class="i-lucide-zoom-out" aria-hidden="true" />
             </button>
-            <button type="button" class="lightbox-btn" title="放大 (+)" @click="zoomIn">
-              <span class="i-lucide-zoom-in" />
+            <button type="button" class="lightbox-btn" title="放大 (+)" aria-label="放大" @click="zoomIn">
+              <span class="i-lucide-zoom-in" aria-hidden="true" />
             </button>
-            <button type="button" class="lightbox-btn" title="自适应铺满 (F)" @click="resetViewToFit">
-              <span class="i-lucide-scan" />
+            <button type="button" class="lightbox-btn" title="自适应铺满 (F)" aria-label="自适应铺满" @click="resetViewToFit">
+              <span class="i-lucide-scan" aria-hidden="true" />
             </button>
             <button
               type="button"
               class="lightbox-btn text-btn"
               :class="{ active: isNearOneToOne }"
               title="1:1 原始像素尺寸 (0 / 双击)"
+              aria-label="切换至 1:1 原始像素尺寸"
               @click="setOneToOne"
             >
               1:1
             </button>
 
-            <span class="tools-sep" />
+            <span class="tools-sep" aria-hidden="true" />
 
-            <button type="button" class="lightbox-btn" title="逆时针旋转 90°" @click="rotateLeft">
-              <span class="i-lucide-rotate-ccw" />
+            <button type="button" class="lightbox-btn" title="逆时针旋转 90°" aria-label="逆时针旋转 90 度" @click="rotateLeft">
+              <span class="i-lucide-rotate-ccw" aria-hidden="true" />
             </button>
-            <button type="button" class="lightbox-btn" title="顺时针旋转 90° (R)" @click="rotateRight">
-              <span class="i-lucide-rotate-cw" />
+            <button type="button" class="lightbox-btn" title="顺时针旋转 90° (R)" aria-label="顺时针旋转 90 度" @click="rotateRight">
+              <span class="i-lucide-rotate-cw" aria-hidden="true" />
             </button>
 
-            <span class="tools-sep" />
+            <span class="tools-sep" aria-hidden="true" />
 
             <button
               type="button"
               class="lightbox-btn"
               :title="copied ? '已复制' : '复制高清图片'"
+              :aria-label="copied ? '已复制图片' : '复制高清图片'"
               @click="copyImage"
             >
-              <span v-if="copied" class="i-lucide-check text-green-500" />
-              <span v-else class="i-lucide-copy" />
+              <span v-if="copied" class="i-lucide-check is-success" aria-hidden="true" />
+              <span v-else class="i-lucide-copy" aria-hidden="true" />
             </button>
-            <button type="button" class="lightbox-btn" title="下载原图" @click="downloadImage">
-              <span class="i-lucide-download" />
+            <button type="button" class="lightbox-btn" title="下载原图" aria-label="下载原图" @click="downloadImage">
+              <span class="i-lucide-download" aria-hidden="true" />
             </button>
-            <button type="button" class="lightbox-btn close-btn" title="退出灯箱 (Esc)" @click="closeLightbox">
-              <span class="i-lucide-x" />
+            <button
+              ref="closeBtnRef"
+              type="button"
+              class="lightbox-btn close-btn"
+              title="退出灯箱 (Esc)"
+              aria-label="退出灯箱"
+              @click="closeLightbox"
+            >
+              <span class="i-lucide-x" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -637,7 +659,7 @@ onUnmounted(() => {
 
         <!-- 操作反馈 Toast -->
         <Transition name="vp-hover-pill-fade">
-          <div v-if="toastMessage" class="lightbox-toast" role="status">
+          <div v-if="toastMessage" class="lightbox-toast" role="status" aria-live="polite">
             {{ toastMessage }}
           </div>
         </Transition>
@@ -645,9 +667,9 @@ onUnmounted(() => {
         <!-- 底部悬浮快捷手势引导栏 -->
         <div class="lightbox-floating-footer">
           <span>
-            滚轮围绕指针缩放 (25%~500%) · 拖拽平移 · 双击切换自适应 / 1:1
-            <template v-if="hasMultiple"> · ←/→ 切换图片</template>
-            · ESC 退出
+            滚轮缩放 · 拖拽平移 · 双击切换 <kbd>1:1</kbd>
+            <template v-if="hasMultiple"> · <kbd>←</kbd>/<kbd>→</kbd> 切图</template>
+            · <kbd>F</kbd> 适应 · <kbd>R</kbd> 旋转 · <kbd>Esc</kbd> 退出
           </span>
         </div>
       </div>
@@ -695,14 +717,16 @@ onUnmounted(() => {
   }
 }
 
-/* 全屏高清灯箱遮罩（对齐 Mermaid 全屏沉浸设计语言，支持深浅色自适应） */
+/* 全屏高清灯箱遮罩（对齐 Mermaid 全屏沉浸设计语言：微点阵画板 + oklab 混色 + 深浅色自适应） */
 .vp-lightbox-overlay {
   position: fixed;
   inset: 0;
   width: 100vw;
   height: 100vh;
   z-index: 99999;
-  background-color: color-mix(in srgb, var(--vp-c-bg) 92%, var(--vp-c-text-1) 8%);
+  background-color: color-mix(in oklab, var(--vp-c-bg) 95%, var(--vp-c-text-1) 5%);
+  background-image: radial-gradient(color-mix(in oklab, var(--vp-c-text-3) 20%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   display: flex;
@@ -721,11 +745,11 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 14px;
-  background-color: var(--vp-c-bg-elv);
+  padding: 6px 12px 6px 14px;
+  background-color: color-mix(in oklab, var(--vp-c-bg-elv) 92%, transparent);
   border: 1px solid var(--vp-c-divider);
   border-radius: 9999px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   user-select: none;
@@ -803,7 +827,7 @@ onUnmounted(() => {
   justify-content: center;
   width: 30px;
   height: 30px;
-  border-radius: 7px;
+  border-radius: 9999px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--vp-c-text-2);
@@ -814,10 +838,20 @@ onUnmounted(() => {
 
 .lightbox-btn.text-btn {
   width: auto;
-  padding: 0 8px;
+  padding: 0 9px;
   font-size: 12px;
   font-weight: 600;
   font-family: var(--vp-font-family-mono);
+}
+
+.lightbox-btn:focus-visible,
+.lightbox-nav-btn:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+.lightbox-btn .is-success {
+  color: #10b981;
 }
 
 .lightbox-btn:hover {
@@ -938,11 +972,25 @@ onUnmounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--vp-c-text-2);
-  background: var(--vp-c-bg-elv);
+  background: color-mix(in oklab, var(--vp-c-bg-elv) 92%, transparent);
   border: 1px solid var(--vp-c-divider);
-  padding: 6px 16px;
+  padding: 6px 14px;
   border-radius: 9999px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(10px);
+}
+
+.lightbox-floating-footer kbd {
+  display: inline-block;
+  padding: 0 5px;
+  margin: 0 1px;
+  border-radius: 4px;
+  border: 1px solid var(--vp-c-divider);
+  background-color: var(--vp-c-bg-mute);
+  font-family: var(--vp-font-family-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--vp-c-text-1);
 }
 
 @media (max-width: 768px) {
@@ -968,11 +1016,13 @@ onUnmounted(() => {
 }
 
 /* 过渡动效 */
-.vp-lightbox-fade-enter-active,
-.vp-lightbox-fade-leave-active,
-.vp-hover-pill-fade-enter-active,
-.vp-hover-pill-fade-leave-active {
-  transition: opacity 0.18s ease;
+@media (prefers-reduced-motion: no-preference) {
+  .vp-lightbox-fade-enter-active,
+  .vp-lightbox-fade-leave-active,
+  .vp-hover-pill-fade-enter-active,
+  .vp-hover-pill-fade-leave-active {
+    transition: opacity 0.18s ease;
+  }
 }
 
 .vp-lightbox-fade-enter-from,

@@ -46,6 +46,7 @@ import './styles/palette.css'
 import './styles/print.css'
 import './styles/zen-mode.css'
 import './styles/code-folding.css'
+import './styles/tables.css'
 import '@shikijs/vitepress-twoslash/style.css'
 
 export { useCommandPalette, useCodeFolding, useThemePalette, useKeyboardShortcuts, useZenMode, useImageLightbox }

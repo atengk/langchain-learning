@@ -47,7 +47,7 @@ let isGlobalBound = false
 let activeEnabledRef: Ref<boolean> | null = null
 let rafId: number | null = null
 
-const EXCLUDED_ANCESTORS = '.mermaid-wrapper, .markmap-wrapper, .vp-lightbox-overlay'
+const EXCLUDED_ANCESTORS = '.mermaid-card, .mermaid-wrapper, .markmap-wrapper, .vp-lightbox-overlay'
 
 /**
  * 判断图片元素是否符合进入高清灯箱的资格

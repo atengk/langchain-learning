@@ -31,6 +31,9 @@
   .zen-quick-btn,
   .print-quick-btn,
   .vp-link-preview-card,
+  .vp-table-toolbar,
+  .vp-table-dialog,
+  .vp-table-card::after,
   .header-anchor {
     display: none !important;
   }
@@ -127,10 +130,34 @@
   }
 
   /* 8. 表格排版打印优化 */
-  .vp-doc table {
+  .vp-doc .vp-table-card,
+  html:not(.zen-mode) .vp-doc .vp-table-card[data-wide="true"] {
     width: 100% !important;
-    border-collapse: collapse !important;
     margin: 10pt 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .vp-doc .vp-table-scroll {
+    overflow: visible !important;
+  }
+
+  .vp-doc table,
+  .vp-doc .vp-table-scroll > table {
+    display: table !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    border-collapse: collapse !important;
+    margin: 0 !important;
+  }
+
+  .vp-doc .vp-table-scroll > table thead th,
+  .vp-doc .vp-table-scroll > table tbody th[scope="row"] {
+    position: static !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    box-shadow: none !important;
   }
 
   .vp-doc th,
