@@ -22,7 +22,13 @@
   .vp-comments-section,
   .vp-banner-wrapper,
   .vp-helpful-section,
-  .code-fold-trigger,
+  .vp-code-header,
+  .vp-code-actions,
+  .vp-code-wrap-toggle,
+  .vp-code-source-link,
+  .vp-code-path-icons,
+  .vp-code-card::after,
+  .vp-code-dialog,
   .copy,
   .vp-theme-picker,
   .vp-command-palette-backdrop,
@@ -106,27 +112,68 @@
     break-inside: avoid !important;
   }
 
-  /* 6. 超长折叠代码块在打印时强制展开全部代码 */
-  .has-code-folding.is-collapsed {
-    max-height: none !important;
-    overflow: visible !important;
-  }
-
-  /* 7. 代码块浅色边框与纯净底色 */
-  div[class*="language-"] {
-    background-color: #f8fafc !important;
+  /* 6. 增强代码块在打印时强制展开全部代码并自动软换行防右缘裁切 */
+  .vp-doc .vp-code-card {
     border: 1px solid #e2e8f0 !important;
     border-radius: 4px !important;
     box-shadow: none !important;
     margin: 10pt 0 !important;
+    overflow: visible !important;
+    page-break-inside: auto !important;
+    break-inside: auto !important;
   }
 
+  .vp-doc .vp-code-card > div[class*="language-"],
+  div[class*="language-"] {
+    background-color: #f8fafc !important;
+    border: none !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .vp-doc div[class*="language-"] pre,
+  .vp-doc div[class*="language-"] code,
   div[class*="language-"] pre,
   div[class*="language-"] code {
     background-color: transparent !important;
     color: #1e293b !important;
-    font-size: 9.5pt !important;
+    font-size: 9pt !important;
     line-height: 1.5 !important;
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+
+  .vp-doc div[class*="language-"] > span.lang,
+  .vp-doc div[class*="language-"] > .line-numbers-wrapper {
+    display: none !important;
+  }
+
+  .vp-doc div[class*="language-"].line-numbers-mode {
+    padding-left: 0 !important;
+  }
+
+  .vp-doc div[class*="language-"].line-numbers-mode pre code {
+    padding: 0 12pt !important;
+  }
+
+  .vp-doc div[class*="language-"].line-numbers-mode pre::before,
+  .vp-doc div[class*="language-"].line-numbers-mode.vp-code-wrap pre::before {
+    display: none !important;
+  }
+
+  .vp-doc div[class*="language-"].line-numbers-mode pre code > .line,
+  .vp-doc div[class*="language-"].line-numbers-mode.vp-code-wrap pre code > .line {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .vp-doc div[class*="language-"].line-numbers-mode pre code > .line::before,
+  .vp-doc div[class*="language-"].line-numbers-mode.vp-code-wrap pre code > .line::before {
+    display: none !important;
   }
 
   /* 8. 表格排版打印优化 */

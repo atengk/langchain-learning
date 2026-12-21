@@ -24,6 +24,7 @@ import VpContributors from './components/VpContributors.vue'
 import VpZenHoverBar from './components/VpZenHoverBar.vue'
 import VpImageLightbox from './components/VpImageLightbox.vue'
 import VpTableDialog from './components/VpTableDialog.vue'
+import VpCodeDialog from './components/VpCodeDialog.vue'
 import { useImageLightbox } from './composables/useImageLightbox'
 import { useCodeFolding } from './composables/useCodeFolding'
 import { useThemePalette } from './composables/useThemePalette'
@@ -91,7 +92,7 @@ const showKeyboardShortcuts = computed(() => {
   return resolveFeatureSwitch('keyboardShortcuts', true)
 })
 
-// 8. 超长代码块渐变折叠（默认 true）
+// 8. 增强代码块容器（卡片顶栏、560px 限高滚动、软换行、展开全高与全屏弹窗，默认 true，保留旧键名兼容）
 const enableCodeFolding = computed(() => {
   return resolveFeatureSwitch('codeFolding', true)
 })
@@ -142,10 +143,8 @@ const showZenHoverBar = computed(() => {
 // 挂载正文高清交互图片灯箱
 useImageLightbox(enableImageLightbox)
 
-// 挂载超长代码块智能折叠
-if (enableCodeFolding.value) {
-  useCodeFolding()
-}
+// 挂载代码块增强控制器（响应式支持全局开关与单页 Frontmatter 动态覆写）
+useCodeFolding(enableCodeFolding)
 
 // 初始化主题强调色盘
 useThemePalette()
@@ -195,6 +194,7 @@ if (showKeyboardShortcuts.value) {
       <VpZenHoverBar v-if="showZenHoverBar" />
       <VpImageLightbox v-if="enableImageLightbox" />
       <VpTableDialog />
+      <VpCodeDialog v-if="enableCodeFolding" />
     </template>
 
   </Layout>
