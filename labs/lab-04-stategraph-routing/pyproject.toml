@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling>=1.26.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lab-04-stategraph-routing"
+version = "0.1.0"
+description = "Lab 04：基于 LangGraph 1.3 StateGraph、Reducer、条件边、Command 路由与循环熔断的自动化 PR 审查与分级修复"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "langchain-learning",
+  "rich>=14.0.0",
+]
+
+[project.scripts]
+lab-04-pr-review = "lab_04_stategraph_routing.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lab_04_stategraph_routing"]
