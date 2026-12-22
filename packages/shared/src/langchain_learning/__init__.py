@@ -7,6 +7,15 @@
 """
 
 from langchain_learning.config import Settings, get_settings
+from langchain_learning.milvus_store import (
+    BilingualSparseEncoder,
+    MilvusSearchHit,
+    MilvusVectorKnowledgeBase,
+    open_async_milvus_client,
+    open_milvus_client,
+    resolve_milvus_backend,
+    resolve_milvus_collection_name,
+)
 from langchain_learning.models import (
     DashScopeV2Reranker,
     LocalLexicalReranker,
@@ -26,9 +35,12 @@ from langchain_learning.storage import (
 from langchain_learning.testing import DeterministicEmbeddings, ScriptedToolChatModel
 
 __all__ = [
+    "BilingualSparseEncoder",
     "DashScopeV2Reranker",
     "DeterministicEmbeddings",
     "LocalLexicalReranker",
+    "MilvusSearchHit",
+    "MilvusVectorKnowledgeBase",
     "ScriptedToolChatModel",
     "SecretRedactor",
     "Settings",
@@ -38,9 +50,13 @@ __all__ = [
     "get_reranker",
     "get_settings",
     "open_async_checkpointer",
+    "open_async_milvus_client",
     "open_async_store",
     "open_checkpointer",
+    "open_milvus_client",
     "open_store",
     "redact_text",
+    "resolve_milvus_backend",
+    "resolve_milvus_collection_name",
     "resolve_storage_backend",
 ]

@@ -146,6 +146,12 @@ class Settings(BaseSettings):
                 raw = field.get_secret_value().strip()
                 if raw:
                     secrets.append(raw)
+        if self.milvus_token is not None:
+            raw_token = self.milvus_token.get_secret_value().strip()
+            if ":" in raw_token:
+                _, password_part = raw_token.split(":", 1)
+                if password_part.strip():
+                    secrets.append(password_part.strip())
         if self.redact_extra_secrets is not None:
             for item in self.redact_extra_secrets.get_secret_value().split(","):
                 cleaned = item.strip()
@@ -174,7 +180,7 @@ class Settings(BaseSettings):
             ),
             "vector_store": (
                 "external-milvus"
-                if use_external and bool(self.milvus_uri)
+                if use_external and bool(self.milvus_uri and self.milvus_uri.strip())
                 else f"local-milvus-lite ({self.storage_local_dir.as_posix()})"
             ),
             "cache_backend": (
