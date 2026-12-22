@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling>=1.26.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lab-10-mcp-integration"
+version = "0.1.0"
+description = "Lab 10：基于内置 langchain[mcp] 与双传输 FastMCP（stdio 只读 SQLite + Streamable HTTP 工单）的纯异步工具桥接与容错"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "fastmcp>=3.0.0",
+  "langchain-learning",
+  "rich>=14.0.0",
+  "uvicorn>=0.34.0",
+]
+
+[project.scripts]
+lab-10-cmdb-stdio = "lab_10_mcp_integration.cmdb_stdio_server:main"
+lab-10-ticket-http = "lab_10_mcp_integration.ticket_http_server:main"
+lab-10-mcp-bridge = "lab_10_mcp_integration.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lab_10_mcp_integration"]

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="lab-10-mcp-dual-transport" name="Lab 10 内置 langchain[mcp] 双传输异步桥接架构">
+    <mxGraphModel dx="1120" dy="660" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1080" pageHeight="612" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Layer 1: 异步 Agent 与载荷审计层 (y=24, h=96) -->
+        <mxCell id="lane_agent" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#eef2ff;strokeColor=#6366f1;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="24" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_agent" value="01 异步 Agent&#xa;与载荷审计层" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c7d2fe;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#312e81;" vertex="1" parent="lane_agent">
+          <mxGeometry x="16" y="17" width="128" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="a1_task" value="生产排障与建单任务&#xa;全链路 ainvoke / astream 异步执行" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0e7ff;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#1e1b4b;" vertex="1" parent="lane_agent">
+          <mxGeometry x="168" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="a2_agent" value="create_agent（LangChain 1.7）&#xa;绑定双传输纯异步 StructuredTool" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c7d2fe;strokeColor=#4338ca;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#1e1b4b;" vertex="1" parent="lane_agent">
+          <mxGeometry x="457" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="a3_audit" value="载荷提取与协议容错审计&#xa;MCPToolArtifact + status=error 自愈" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0e7ff;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#1e1b4b;" vertex="1" parent="lane_agent">
+          <mxGeometry x="746" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 2: 内置 langchain[mcp] 适配与安全边界 (y=180, h=96, gap=60) -->
+        <mxCell id="lane_adapter" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#ecfeff;strokeColor=#0891b2;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="180" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_adapter" value="02 MCPAdapter&#xa;安全校验边界" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a5f3fc;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#164e63;" vertex="1" parent="lane_adapter">
+          <mxGeometry x="16" y="17" width="128" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="m1_guard" value="路径安全校验红线&#xa;裸 str 本地路径 -&gt; ValueError 拦截" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cffafe;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#083344;" vertex="1" parent="lane_adapter">
+          <mxGeometry x="168" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="m2_async" value="内置 MCPAdapter 双通道聚合&#xa;AsyncExitStack + await list_tools()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a5f3fc;strokeColor=#0e7490;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#083344;" vertex="1" parent="lane_adapter">
+          <mxGeometry x="457" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="m3_cfg" value="多服务 MCPConfig 命名空间隔离&#xa;自动附加 cmdb_ / tickets_ 前缀" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cffafe;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#083344;" vertex="1" parent="lane_adapter">
+          <mxGeometry x="746" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 3: 双传输 FastMCP 服务端层 (y=336, h=96, gap=60) -->
+        <mxCell id="lane_servers" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#ecfdf5;strokeColor=#059669;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="336" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_servers" value="03 双传输&#xa;FastMCP 服务端" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a7f3d0;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_servers">
+          <mxGeometry x="16" y="17" width="128" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_stdio" value="本地 stdio 资产库 Server&#xa;get_service_profile / list_oncall" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fae5;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_servers">
+          <mxGeometry x="168" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_http" value="网络 Streamable HTTP 工单 Server&#xa;create / list / get_ticket_detail" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bbf7d0;strokeColor=#047857;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_servers">
+          <mxGeometry x="457" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_err" value="结构化输出与受控错误协议&#xa;structuredContent + ToolError(isError)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fae5;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#064e3b;" vertex="1" parent="lane_servers">
+          <mxGeometry x="746" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 4: 隔离数据存储与模型底座 (y=492, h=96, gap=60) -->
+        <mxCell id="lane_infra" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="492" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_infra" value="04 存储隔离&#xa;与模型底座" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fde68a;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#78350f;" vertex="1" parent="lane_infra">
+          <mxGeometry x="16" y="17" width="128" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="d1_ro" value="只读 SQLite 服务资产库&#xa;mode=ro + query_only 严禁写入" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#78350f;" vertex="1" parent="lane_infra">
+          <mxGeometry x="168" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_ticket" value="临时隔离工单 SQLite 仓储&#xa;127.0.0.1 随机空闲端口自动闭环" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#78350f;" vertex="1" parent="lane_infra">
+          <mxGeometry x="457" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="d3_model" value="公共模型工厂与离线测试替身&#xa;百炼 qwen3.8-flash &lt;-&gt; ScriptedModel" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#78350f;" vertex="1" parent="lane_infra">
+          <mxGeometry x="746" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 1 内部顺序链 -->
+        <mxCell id="e_a1_a2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="a1_task" target="a2_agent">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_a2_a3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="a2_agent" target="a3_audit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Corridor 1<->2：纯竖向直连 -->
+        <mxCell id="e_a2_m2" value="异步工具发现与调用" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="a2_agent" target="m2_async">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m3_a3" value="artifact 载荷与错因回流" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#6366f1;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="m3_cfg" target="a3_audit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 2 内部横连 -->
+        <mxCell id="e_m1_m2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="m1_guard" target="m2_async">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m2_m3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#0891b2;strokeWidth=1.5;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="m2_async" target="m3_cfg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Corridor 2->3：纯竖向双传输通道 + 协议回流 -->
+        <mxCell id="e_m1_t1" value="stdio · Path(...) 子进程" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="m1_guard" target="t1_stdio">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m2_t2" value="Streamable HTTP (/mcp)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#047857;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="m2_async" target="t2_http">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_t3_m3" value="结构化结果 / isError" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#059669;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_err" target="m3_cfg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 3 内部横连 -->
+        <mxCell id="e_t2_t3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t2_http" target="t3_err">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Corridor 3->4：纯竖向三线直连存储与模型底座 -->
+        <mxCell id="e_t1_d1" value="URI mode=ro 只读查询" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t1_stdio" target="d1_ro">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_t2_d2" value="uvicorn 进程内托管" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t2_http" target="d2_ticket">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_t3_d3" value="零密钥离线单测 &lt;-&gt; 真网" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#d97706;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_err" target="d3_model">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
