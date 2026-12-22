@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="lab-12-multi-agent-topologies" name="Lab 12 四大官方多智能体协作拓扑全景对比">
+    <mxGraphModel dx="1120" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1080" pageHeight="720" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Top Layer 0: 共享领域契约与模型工厂基座 (y=20, h=84) -->
+        <mxCell id="lane_shared" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#f8fafc;strokeColor=#475569;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="20" width="1020" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_shared" value="00 共享评审契约&#xa;统一输入与裁决" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#475569;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#0f172a;" vertex="1" parent="lane_shared">
+          <mxGeometry x="16" y="13" width="144" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="s1_proposal" value="统一输入：ProposalBrief&#xa;订单拆库与异步事件总线迁移方案" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#475569;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#0f172a;" vertex="1" parent="lane_shared">
+          <mxGeometry x="184" y="13" width="252" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="s2_experts" value="3 位固定专家 + 公共模型工厂&#xa;Security / Architecture / FinOps" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#475569;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#0f172a;" vertex="1" parent="lane_shared">
+          <mxGeometry x="468" y="13" width="252" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="s3_verdict" value="统一终态：ReviewVerdict&#xa;裁决 / 总分 / 轨迹 / 隔离指标" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#475569;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#0f172a;" vertex="1" parent="lane_shared">
+          <mxGeometry x="752" y="13" width="252" height="58" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 1: 拓扑 1 Subagents-as-Tools (y=160, h=92, gap=56) -->
+        <mxCell id="lane_subagents" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#eef2ff;strokeColor=#6366f1;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="160" width="1020" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_subagents" value="01 Subagents&#xa;as-Tools 中心编排" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c7d2fe;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#312e81;" vertex="1" parent="lane_subagents">
+          <mxGeometry x="16" y="16" width="144" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_sup" value="Supervisor (create_agent)&#xa;集中拆解并下发精简 focus" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0e7ff;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#1e1b4b;" vertex="1" parent="lane_subagents">
+          <mxGeometry x="184" y="16" width="252" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_tools" value="3 位 @tool 封装子专家&#xa;上下文隔离，各自独立结构化评估" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c7d2fe;strokeColor=#4338ca;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#1e1b4b;" vertex="1" parent="lane_subagents">
+          <mxGeometry x="468" y="16" width="252" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_out" value="精简 JSON 摘要回传主控&#xa;由 Supervisor 统一汇总结论" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0e7ff;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#1e1b4b;" vertex="1" parent="lane_subagents">
+          <mxGeometry x="752" y="16" width="252" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 2: 拓扑 2 Handoffs 控制权移交 (y=308, h=92, gap=56) -->
+        <mxCell id="lane_handoffs" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#ecfeff;strokeColor=#0891b2;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="308" width="1020" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_handoffs" value="02 Handoffs&#xa;去中心化控制移交" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a5f3fc;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#164e63;" vertex="1" parent="lane_handoffs">
+          <mxGeometry x="16" y="16" width="144" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_sec" value="security_agent (首环节点)&#xa;ToolRuntime + Command.PARENT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cffafe;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#083344;" vertex="1" parent="lane_handoffs">
+          <mxGeometry x="184" y="16" width="252" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_relay" value="architecture -&gt; finops 接力&#xa;按跨领域线索直接交接主导权" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a5f3fc;strokeColor=#0e7490;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#083344;" vertex="1" parent="lane_handoffs">
+          <mxGeometry x="468" y="16" width="252" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_fuse" value="max_handoffs 熔断与收口&#xa;严禁叠加静态出边防并发写冲突" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cffafe;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#083344;" vertex="1" parent="lane_handoffs">
+          <mxGeometry x="752" y="16" width="252" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 3: 拓扑 3 Router + Send 并行聚合 (y=456, h=92, gap=56) -->
+        <mxCell id="lane_send" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#ecfdf5;strokeColor=#059669;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="456" width="1020" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_send" value="03 Router + Send&#xa;动态并行扇出聚合" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a7f3d0;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_send">
+          <mxGeometry x="16" y="16" width="144" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_router" value="route_reviewers 路由节点&#xa;按 risk_tags 动态裁剪专家子集" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fae5;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_send">
+          <mxGeometry x="184" y="16" width="252" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_fanout" value="[Send('expert_review', ...)]&#xa;2x–3x 隔离工作分支并行执行" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bbf7d0;strokeColor=#047857;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_send">
+          <mxGeometry x="468" y="16" width="252" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_reduce" value="operator.add Reducer 扇入&#xa;synthesize_verdict 稳定排序汇总" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fae5;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#064e3b;" vertex="1" parent="lane_send">
+          <mxGeometry x="752" y="16" width="252" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 4: 拓扑 4 Subgraphs 状态隔离 (y=604, h=92, gap=56) -->
+        <mxCell id="lane_subgraphs" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="604" width="1020" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_subgraphs" value="04 Subgraphs&#xa;私有状态零泄漏" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fde68a;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#78350f;" vertex="1" parent="lane_subgraphs">
+          <mxGeometry x="16" y="16" width="144" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t4_adapter" value="父图适配器（显式入参映射）&#xa;仅注入公开 ProposalBrief 载荷" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#78350f;" vertex="1" parent="lane_subgraphs">
+          <mxGeometry x="184" y="16" width="252" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t4_sub" value="安全审查 2 节点私有子图&#xa;internal_scratchpad / raw_audit_trace" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fde68a;strokeColor=#b45309;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#78350f;" vertex="1" parent="lane_subgraphs">
+          <mxGeometry x="468" y="16" width="252" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t4_proj" value="显式出参投影 + 泄漏检测&#xa;父图终态仅收公开评估（0 泄漏）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#78350f;" vertex="1" parent="lane_subgraphs">
+          <mxGeometry x="752" y="16" width="252" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 0 内部横连 -->
+        <mxCell id="e_s1_s2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748b;strokeWidth=1.5;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s1_proposal" target="s2_experts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s2_s3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748b;strokeWidth=1.5;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s2_experts" target="s3_verdict">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 1 内部横连 -->
+        <mxCell id="e_t1_12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t1_sup" target="t1_tools">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_t1_23" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t1_tools" target="t1_out">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 2 内部横连 -->
+        <mxCell id="e_t2_12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t2_sec" target="t2_relay">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_t2_23" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t2_relay" target="t2_fuse">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 3 内部横连 -->
+        <mxCell id="e_t3_12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_router" target="t3_fanout">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_t3_23" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_fanout" target="t3_reduce">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 4 内部横连 -->
+        <mxCell id="e_t4_12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t4_adapter" target="t4_sub">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_t4_23" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t4_sub" target="t4_proj">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 走廊短竖向同输入/同终态对照连线（绝不跨层穿字） -->
+        <mxCell id="e_c0_1" value="同输入 ProposalBrief" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#64748b;strokeWidth=1.4;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="s1_proposal" target="t1_sup">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_c1_2" value="对比去中心化移交" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#64748b;strokeWidth=1.4;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t1_sup" target="t2_sec">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_c2_3" value="对比并行扇出降延迟" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#64748b;strokeWidth=1.4;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t2_sec" target="t3_router">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_c3_4" value="对比私有状态硬隔离" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#64748b;strokeWidth=1.4;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_router" target="t4_adapter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_r1_0" value="统一收敛 ReviewVerdict" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#64748b;strokeWidth=1.4;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="t1_out" target="s3_verdict">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_r2_1" value="共享裁决 Schema" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#64748b;strokeWidth=1.4;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="t2_fuse" target="t1_out">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_r3_2" value="共享裁决 Schema" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#64748b;strokeWidth=1.4;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_reduce" target="t2_fuse">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_r4_3" value="共享裁决 Schema" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#64748b;strokeWidth=1.4;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="t4_proj" target="t3_reduce">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
