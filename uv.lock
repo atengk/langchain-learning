@@ -8,6 +8,7 @@ members = [
     "lab-02-middleware-guardrails",
     "lab-03-dynamic-tools-routing",
     "lab-04-stategraph-routing",
+    "lab-05-streaming-events",
     "langchain-learning",
     "langchain-learning-workspace",
     "opspilot-capstone",
@@ -804,6 +805,21 @@ requires-dist = [
 name = "lab-04-stategraph-routing"
 version = "0.1.0"
 source = { editable = "labs/lab-04-stategraph-routing" }
+dependencies = [
+    { name = "langchain-learning" },
+    { name = "rich" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "langchain-learning", editable = "packages/shared" },
+    { name = "rich", specifier = ">=14.0.0" },
+]
+
+[[package]]
+name = "lab-05-streaming-events"
+version = "0.1.0"
+source = { editable = "labs/lab-05-streaming-events" }
 dependencies = [
     { name = "langchain-learning" },
     { name = "rich" },
