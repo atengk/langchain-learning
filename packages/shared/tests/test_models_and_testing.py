@@ -129,3 +129,23 @@ def test_offline_test_doubles_work_deterministically() -> None:
     v2 = emb.embed_query("LangGraph")
     assert len(v1) == 8
     assert v1 == v2
+
+
+def test_scripted_model_supports_exception_injection_and_records_invocations() -> None:
+    """验证离线测试替身在预设序列中混入异常时先记录调用历史再抛出，并在后续调用继续消费。"""
+    fake_model = ScriptedToolChatModel.from_messages(
+        [
+            TimeoutError("simulated upstream timeout"),
+            AIMessage(content="recovered-response"),
+        ]
+    )
+    bound = fake_model.bind_tools([{"name": "verify_risk_policy"}])
+
+    with pytest.raises(TimeoutError, match="simulated upstream timeout"):
+        bound.invoke("first attempt")
+
+    assert len(fake_model.invocations) == 1
+
+    reply = bound.invoke("second attempt")
+    assert reply.content == "recovered-response"
+    assert len(fake_model.invocations) == 2

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling>=1.26.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lab-02-middleware-guardrails"
+version = "0.1.0"
+description = "Lab 02：基于 LangChain 1.7 Middleware 洋葱管道的金融/客服敏感工单审计与容错 Agent"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "langchain-learning",
+  "rich>=14.0.0",
+]
+
+[project.scripts]
+lab-02-guardrails = "lab_02_middleware_guardrails.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lab_02_middleware_guardrails"]

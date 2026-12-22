@@ -5,6 +5,7 @@ requires-python = ">=3.12, <3.15"
 [manifest]
 members = [
     "lab-01-structured-agent",
+    "lab-02-middleware-guardrails",
     "langchain-learning",
     "langchain-learning-workspace",
     "opspilot-capstone",
@@ -745,6 +746,21 @@ wheels = [
 name = "lab-01-structured-agent"
 version = "0.1.0"
 source = { editable = "labs/lab-01-structured-agent" }
+dependencies = [
+    { name = "langchain-learning" },
+    { name = "rich" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "langchain-learning", editable = "packages/shared" },
+    { name = "rich", specifier = ">=14.0.0" },
+]
+
+[[package]]
+name = "lab-02-middleware-guardrails"
+version = "0.1.0"
+source = { editable = "labs/lab-02-middleware-guardrails" }
 dependencies = [
     { name = "langchain-learning" },
     { name = "rich" },

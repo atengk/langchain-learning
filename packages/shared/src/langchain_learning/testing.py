@@ -31,8 +31,8 @@ from pydantic import BaseModel, ConfigDict, Field
 class _ScriptedCursor:
     """共享脚本游标，使 `bind_tools` 派生实例仍按序消费同一回复序列并记录全部调用。"""
 
-    def __init__(self, responses: Sequence[AIMessage]) -> None:
-        self.responses = list(responses)
+    def __init__(self, responses: Sequence[AIMessage | Exception]) -> None:
+        self.responses: list[AIMessage | Exception] = list(responses)
         self.index = 0
         self.invocations: list[list[BaseMessage]] = []
 
@@ -43,9 +43,11 @@ class _ScriptedCursor:
                 f"离线测试替身预设回复已耗尽（共 {len(self.responses)} 条，"
                 f"当前触发第 {self.index + 1} 次模型调用）。"
             )
-        msg = self.responses[self.index]
+        item = self.responses[self.index]
         self.index += 1
-        return msg
+        if isinstance(item, Exception):
+            raise item
+        return item
 
 
 class ScriptedToolChatModel(BaseChatModel):
@@ -60,14 +62,15 @@ class ScriptedToolChatModel(BaseChatModel):
     @classmethod
     def from_messages(
         cls,
-        responses: Sequence[AIMessage],
+        responses: Sequence[AIMessage | Exception],
         *,
         structured_responses: Sequence[Any] = (),
     ) -> ScriptedToolChatModel:
-        """按预设的 `AIMessage` 响应序列构造测试替身。
+        """按预设的 `AIMessage | Exception` 响应序列构造测试替身。
 
         Args:
-            responses: 供 `create_agent` 每轮依次消费的 `AIMessage` 列表（可携带 `tool_calls`）。
+            responses: 供 `create_agent` 每轮依次消费的响应列表（可携带 `tool_calls`，
+                或混入 `Exception` 实例以确定性模拟模型瞬态故障/超时/降级）。
             structured_responses: 可选，供 `with_structured_output` 直接消费的结构化对象列表。
 
         Returns:
