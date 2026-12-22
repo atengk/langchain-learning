@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="lab-08-hybrid-rag-rerank-arch" name="Lab 08 Milvus 混合检索与百炼二阶段精排架构">
+    <mxGraphModel dx="1120" dy="660" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1080" pageHeight="612" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Layer 1: 语料切分与幂等入库 (y=24, h=96) -->
+        <mxCell id="lane_ingest" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#eef2ff;strokeColor=#6366f1;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="24" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_ingest" value="01 语料切分&#xa;与幂等入库" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c7d2fe;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#312e81;" vertex="1" parent="lane_ingest">
+          <mxGeometry x="16" y="17" width="128" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="i1_docs" value="多版本 Markdown 规范（7 篇）&#xa;v1 历史废弃 + v2 现行冲突条款" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0e7ff;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#1e1b4b;" vertex="1" parent="lane_ingest">
+          <mxGeometry x="168" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="i2_split" value="两段式切分与元数据标注&#xa;标题 + 递归切分 · doc_id / api_version" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0e7ff;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#1e1b4b;" vertex="1" parent="lane_ingest">
+          <mxGeometry x="457" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="i3_upsert" value="双路向量化与幂等 Upsert&#xa;text-embedding-v4 + 双语稀疏编码" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0e7ff;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#1e1b4b;" vertex="1" parent="lane_ingest">
+          <mxGeometry x="746" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 2: Milvus 标量过滤与双路混合粗排 (y=180, h=96, gap=60) -->
+        <mxCell id="lane_milvus" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#ecfeff;strokeColor=#0891b2;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="180" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_milvus" value="02 Milvus&#xa;双路混合粗排" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a5f3fc;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#164e63;" vertex="1" parent="lane_milvus">
+          <mxGeometry x="16" y="17" width="128" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="m1_dense" value="稠密语义召回（COSINE）&#xa;前置标量过滤 api_version == &quot;v2&quot;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cffafe;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#083344;" vertex="1" parent="lane_milvus">
+          <mxGeometry x="168" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="m2_rrf" value="原生 RRF 混合融合（k=60）&#xa;hybrid_search 产出 Top-8 候选集" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a5f3fc;strokeColor=#0e7490;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#083344;" vertex="1" parent="lane_milvus">
+          <mxGeometry x="457" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="m3_sparse" value="双语稀疏词法召回（IP）&#xa;高权重捕获错误码与配置键" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cffafe;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#083344;" vertex="1" parent="lane_milvus">
+          <mxGeometry x="746" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 3: 二阶段精排与结构化溯源合成 (y=336, h=96, gap=60) -->
+        <mxCell id="lane_rerank" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#ecfdf5;strokeColor=#059669;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="336" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_rerank" value="03 二阶段精排&#xa;与溯源合成" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a7f3d0;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_rerank">
+          <mxGeometry x="16" y="17" width="128" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="r1_rerank" value="二阶段精排（get_reranker）&#xa;百炼 gte-rerank-v2 / 本地词法降级" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fae5;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_rerank">
+          <mxGeometry x="168" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_shift" value="Top-3 精选与位次跃迁审计&#xa;量化 coarse_rank -&gt; rerank_rank" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fae5;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#064e3b;" vertex="1" parent="lane_rerank">
+          <mxGeometry x="457" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="r3_synth" value="结构化溯源合成（qwen3.8-flash）&#xa;输出 HybridRAGAnswer [doc#sec]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bbf7d0;strokeColor=#047857;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_rerank">
+          <mxGeometry x="746" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 4: 共享底座双模与离线测试替身 (y=492, h=96, gap=60) -->
+        <mxCell id="lane_shared" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="492" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_shared" value="04 共享工厂&#xa;双模底座" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fde68a;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#78350f;" vertex="1" parent="lane_shared">
+          <mxGeometry x="16" y="17" width="128" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="s1_lite" value="默认本地零依赖 · milvus-lite&#xa;退出自动 release_server 释放锁" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#78350f;" vertex="1" parent="lane_shared">
+          <mxGeometry x="168" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="s2_remote" value="外部生产切换 · Milvus 2.4~2.6+&#xa;前缀强隔离 + 脱敏 Fail-Fast" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#78350f;" vertex="1" parent="lane_shared">
+          <mxGeometry x="457" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="s3_models" value="统一模型工厂与离线测试替身&#xa;百炼实网 &lt;-&gt; 零密钥离线回归" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#78350f;" vertex="1" parent="lane_shared">
+          <mxGeometry x="746" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 1 内部顺序链 -->
+        <mxCell id="e_i1_i2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="i1_docs" target="i2_split">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_i2_i3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="i2_split" target="i3_upsert">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Corridor 1->2：纯竖向连线（零穿字、零交叉） -->
+        <mxCell id="e_i2_m2" value="元数据标量过滤字段" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#6366f1;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="i2_split" target="m2_rrf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_i3_m3" value="写入双路向量与标量" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="i3_upsert" target="m3_sparse">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 2 内部：左右双路汇入中心 RRF -->
+        <mxCell id="e_m1_m2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="m1_dense" target="m2_rrf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m3_m2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.6;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="m3_sparse" target="m2_rrf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Corridor 2->3：经纯空白走廊送入二阶段精排 -->
+        <mxCell id="e_m2_r1" value="Top-8 混合粗排候选" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="m2_rrf" target="r1_rerank">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 3 内部顺序链 -->
+        <mxCell id="e_r1_r2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="r1_rerank" target="r2_shift">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_r2_r3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#047857;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="r2_shift" target="r3_synth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Corridor 3->4：纯竖向三线直连共享底座 -->
+        <mxCell id="e_r1_s1" value="本地零依赖默认回退" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#d97706;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="r1_rerank" target="s1_lite">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_r2_s2" value="跨版本统一 Schema" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#d97706;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="r2_shift" target="s2_remote">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_r3_s3" value="统一模型与重排工厂" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#d97706;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="r3_synth" target="s3_models">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

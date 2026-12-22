@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling>=1.26.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lab-08-hybrid-rag-rerank"
+version = "0.1.0"
+description = "Lab 08：基于 Milvus 标量过滤混合检索（RRF）与阿里云百炼二阶段精排的多版本 API 架构规范问答"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "langchain-learning",
+  "langchain-text-splitters>=1.0.0",
+  "pyyaml>=6.0.0",
+  "rich>=14.0.0",
+]
+
+[project.scripts]
+lab-08-hybrid-rag = "lab_08_hybrid_rag_rerank.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lab_08_hybrid_rag_rerank"]
