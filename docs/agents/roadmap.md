@@ -9,8 +9,8 @@
 | 交付块 | 范围 | 前置共享底座依赖（必要时拆为首张阻塞 Ticket） | 建议垂直切片数 | Spec Issue | 状态 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Block 0 · 黄金样板** | 双栈底座 + 视觉流水线 + **Lab 01** | 模型工厂、五层脱敏、离线测试替身（已完成） | — | [#1](https://github.com/atengk/langchain-learning/issues/1) / [#9](https://github.com/atengk/langchain-learning/issues/9) | ✅ 已合入 `main`（`db4e3b3`） |
-| **Block 1 · 第 1 篇收尾** | **Lab 02**（Middleware 护栏）+ **Lab 03**（动态工具检索与路由） | 无（直接复用现有模型工厂） | 2 张（1 Lab = 1 票） | [#14](https://github.com/atengk/langchain-learning/issues/14) | ✅ 已本地交付（`#15`、`#16` 已收口，待推送） |
-| **Block 2 · 第 2 篇 LangGraph 内核** | **Lab 04–07**（StateGraph / 流式 / 检查点 / 长期记忆） | `packages/shared` 落地 `Checkpointer`（`SqliteSaver`↔`PostgresSaver`）与 `Store`（`SqliteStore`↔`PostgresStore`）工厂 | 5 张（1 底座 + 4 Lab） | 待建 | ⏳ 待启动 |
+| **Block 1 · 第 1 篇收尾** | **Lab 02**（Middleware 护栏）+ **Lab 03**（动态工具检索与路由） | 无（直接复用现有模型工厂） | 2 张（1 Lab = 1 票） | [#14](https://github.com/atengk/langchain-learning/issues/14) | ✅ 已合入 `main`（`#15`、`#16` 已收口） |
+| **Block 2 · 第 2 篇 LangGraph 内核** | **Lab 04–07**（StateGraph / 流式 / 检查点 / 长期记忆） | `packages/shared` 落地 `Checkpointer`（`SqliteSaver`↔`PostgresSaver`）与 `Store`（`SqliteStore`↔`PostgresStore`）工厂 | 5 张（1 底座 + 4 Lab） | [#17](https://github.com/atengk/langchain-learning/issues/17) | ✅ 已合入 `main`（`#18`–`#22` 已收口） |
 | **Block 3 · 第 3 篇 RAG 与 MCP** | **Lab 08–10**（Milvus 混合精排 / Agentic RAG / 内置 MCP） | `packages/shared` 落地 `Milvus` 向量库工厂；引入 `milvus-lite>=3.2.0`、`langchain[mcp]`、`fastmcp` | 4 张（1 底座 + 3 Lab） | 待建 | ⏳ 待启动 |
 | **Block 4 · 第 4 篇多智能体与 Deep Agents** | **Lab 11–13**（HITL 审批 / 四大协作拓扑 / Deep Agents） | 依赖 Block 2 `Checkpointer`；引入 `deepagents` 依赖 | 3 张（1 Lab = 1 票） | 待建 | ⏳ 待启动 |
 | **Block 5 · 第 5 篇可观测、评测与服务化** | **Lab 14–16**（Phoenix+Langfuse / Eval / FastAPI SSE+Redis） | `packages/shared` 落地 `Redis` 缓存限流工厂与 OTel/Phoenix/Langfuse 挂载点；引入 `fastapi`、`langgraph-cli[inmem]` | 4 张（1 底座 + 3 Lab） | 待建 | ⏳ 待启动 |
