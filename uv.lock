@@ -26,9 +26,22 @@ members = [
     "lab-12-multi-agent-patterns",
     "lab-13-deep-agents",
     "lab-14-observability-tracing",
+    "lab-15-agent-evaluation",
     "langchain-learning",
     "langchain-learning-workspace",
     "opspilot-capstone",
+]
+
+[[package]]
+name = "agentevals"
+version = "0.0.9"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "openevals" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/31/ce/ebc8548e37d7352954980bb791594f262e084405c0bf29e749e44c8b341e/agentevals-0.0.9.tar.gz", hash = "sha256:35131a5e4b60d2a6ac3203d3d15983aa5f9162b8acb1b8700f9b2c777df1150d", size = 40136, upload-time = "2025-07-24T17:46:16.483Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7f/57/d5c3f161dcb74a2d853d44e02850be4341c92a3865d0562c10eca4ffc901/agentevals-0.0.9-py3-none-any.whl", hash = "sha256:4da425c1183fe8d24600e4316a31baca74e2bdc4d5e03d202fc1b314ece4cb02", size = 27453, upload-time = "2025-07-24T17:46:15.27Z" },
 ]
 
 [[package]]
@@ -1447,6 +1460,25 @@ requires-dist = [
 ]
 
 [[package]]
+name = "lab-15-agent-evaluation"
+version = "0.1.0"
+source = { editable = "labs/lab-15-agent-evaluation" }
+dependencies = [
+    { name = "agentevals" },
+    { name = "langchain-learning" },
+    { name = "openevals" },
+    { name = "rich" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "agentevals", specifier = ">=0.0.9" },
+    { name = "langchain-learning", editable = "packages/shared" },
+    { name = "openevals", specifier = ">=0.2.0" },
+    { name = "rich", specifier = ">=14.0.0" },
+]
+
+[[package]]
 name = "langchain"
 version = "1.7.1"
 source = { registry = "https://pypi.org/simple" }
@@ -2044,6 +2076,22 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/2b/32/0c9bd3e4e847cd6117b64dbef4cf810faa9cdbd6689323b811569cc8a1b8/openapi_pydantic-0.6.0.tar.gz", hash = "sha256:11f3ac6ad41521fc156381ec587246b0c0ecea523bd9565ed74d3e7fac9d91cd", size = 1667049, upload-time = "2026-10-02T12:20:00.508Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/31/57/9d3eb823a03c33e9d4c810e6a3276e3a6dc820a7fdc0961db2c04e613817/openapi_pydantic-0.6.0-py3-none-any.whl", hash = "sha256:8bd6d548a250da37db96f461bcd52b3468e8834ad7d6db14b00a6b2ebbd163a3", size = 96931, upload-time = "2026-10-02T12:19:58.917Z" },
+]
+
+[[package]]
+name = "openevals"
+version = "0.2.6"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "langchain" },
+    { name = "langchain-core" },
+    { name = "langchain-openai" },
+    { name = "langsmith" },
+    { name = "rich" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/bc/9e/6e37d736e95b7f107dc69a005bbfe98455b93e44991f453241cb661b208a/openevals-0.2.6.tar.gz", hash = "sha256:5cdbc2a2f0797ba29e251e425ca68d274bc843544f13be948c691642c861c819", size = 149127, upload-time = "2026-12-06T00:56:12.567Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e1/b0/1380f18ebcf2d154fc02132745d5d48a5470076de0b43eddd5bb72f7e11d/openevals-0.2.6-py3-none-any.whl", hash = "sha256:15fc029c50298a8bca976b4b61f955ffb4ce74dd8b923f32c51d5fdf61fd560a", size = 112817, upload-time = "2026-12-06T00:56:11.258Z" },
 ]
 
 [[package]]

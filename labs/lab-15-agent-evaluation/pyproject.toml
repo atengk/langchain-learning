@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling>=1.26.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lab-15-agent-evaluation"
+version = "0.1.0"
+description = "Lab 15：基于官方 agentevals、确定性终态断言与结构化 LLM-as-a-Judge 的四维自动化评测与模型/Prompt A/B 基准回归"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "agentevals>=0.0.9",
+  "langchain-learning",
+  "openevals>=0.2.0",
+  "rich>=14.0.0",
+]
+
+[project.scripts]
+lab-15-eval = "lab_15_agent_evaluation.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lab_15_agent_evaluation"]
