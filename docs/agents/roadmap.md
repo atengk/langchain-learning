@@ -14,7 +14,7 @@
 | **Block 3 · 第 3 篇 RAG 与 MCP** | **Lab 08–10**（Milvus 混合精排 / Agentic RAG / 内置 MCP） | `packages/shared` 落地 `Milvus` 向量库工厂；引入 `milvus-lite>=3.2.0`、`langchain[mcp]`、`fastmcp` | 4 张（1 底座 + 3 Lab） | [#23](https://github.com/atengk/langchain-learning/issues/23) | ✅ 已合入 `main`（`#24`–`#27` 已收口） |
 | **Block 4 · 第 4 篇多智能体与 Deep Agents** | **Lab 11–13**（HITL 审批 / 四大协作拓扑 / Deep Agents） | 依赖 Block 2 `Checkpointer`；仅 Lab 13 引入 `deepagents` 依赖 | 3 张（1 Lab = 1 票） | [#28](https://github.com/atengk/langchain-learning/issues/28) | ✅ 已合入 `main`（`#29`–`#31` 已收口） |
 | **Block 5 · 第 5 篇可观测、评测与服务化** | **Lab 14–16**（Phoenix+Langfuse / Eval / FastAPI SSE+Redis） | `packages/shared` 落地 `Redis` 缓存限流工厂与 OTel/Phoenix/Langfuse 挂载点；引入 `fastapi`、`langgraph-cli[inmem]` | 4 张（1 底座 + 3 Lab） | [#32](https://github.com/atengk/langchain-learning/issues/32) | ✅ 已合入 `main`（`#33`–`#36` 已收口） |
-| **Block 6 · 第 6 篇综合实战 `OpsPilot`** | `capstone/` 全栈平台 + `docs/guide/06-capstone/` 4 篇递进文档 | 依赖 Block 1–5 全部底座；按“知识库+双 FastMCP → 5 节点主图与双并行子图 → HITL 审批与幂等执行 → CLI/SSE Web/Eval 与 4 篇教程”纵向切片 | 4–5 张 | 待建 | ⏳ 待启动 |
+| **Block 6 · 第 6 篇综合实战 `OpsPilot`** | `capstone/` 全栈平台 + `docs/guide/06-capstone/` 4 篇递进文档 | 依赖 Block 1–5 全部底座；按“领域底座+双 FastMCP+文档 01 → 5 节点主图+双并行子图+文档 02 → HITL 审批+双重幂等+Rich CLI → 两段式 SSE+内嵌 Web 控制台+文档 03 → 观测评测门禁+文档 04 收官”纵向切片 | 5 张 | [#37](https://github.com/atengk/langchain-learning/issues/37) | 🚧 已拆票待实施（`#38`–`#42`） |
 
 > 每当某块产出 Spec Issue 或交付合入 `main` 时，同步更新上表的 `Spec Issue` 与 `状态` 列。
 
