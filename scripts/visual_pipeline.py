@@ -391,16 +391,39 @@ def export_drawio_dual(
             print("[drawio validate]", val.stdout.strip())
 
     drawio_exe = find_drawio_exe()
-    stem = name or src.stem
+    abs_src = src.resolve()
+    stem = name or abs_src.stem
     out_dir.mkdir(parents=True, exist_ok=True)
     sizes: dict[str, int] = {}
 
+    def _run_drawio(cmd: list[str], log_path: Path) -> None:
+        # Windows 下 Electron 派生辅助子进程会继承匿名管道句柄导致 capture_output 死等 EOF，
+        # 因此将输出落盘至临时日志文件：既规避管道死锁，又在导出失败时保留完整错误诊断。
+        with log_path.open("w+", encoding="utf-8") as log_file:
+            proc = subprocess.run(
+                cmd,
+                stdin=subprocess.DEVNULL,
+                stdout=log_file,
+                stderr=subprocess.STDOUT,
+                timeout=150,
+                check=False,
+            )
+        if proc.returncode != 0:
+            detail = log_path.read_text(encoding="utf-8", errors="replace").strip()
+            raise RuntimeError(
+                f"draw.io 导出失败（exit={proc.returncode}）：{detail or '无额外日志'}"
+            )
+
     with tempfile.TemporaryDirectory(prefix="lc-drawio-") as tmp_dir:
         tmp = Path(tmp_dir)
-        for theme in ("light", "dark"):
+        for idx, theme in enumerate(("light", "dark")):
+            if idx > 0:
+                # Windows Electron 进程退出后单实例锁释放存在短暂延迟，间隔 2s 避免二次启动竞态
+                time.sleep(2.0)
+            log_path = tmp / f"drawio-{theme}.log"
             if fmt == "svg":
                 dst = out_dir / f"{stem}-{theme}.svg"
-                subprocess.run(
+                _run_drawio(
                     [
                         str(drawio_exe),
                         "-x",
@@ -414,19 +437,15 @@ def export_drawio_dual(
                         "-b",
                         "16",
                         "-o",
-                        str(dst),
-                        str(src),
+                        str(dst.resolve()),
+                        str(abs_src),
                     ],
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                    encoding="utf-8",
-                    timeout=60,
+                    log_path,
                 )
                 sizes[theme] = dst.stat().st_size
             else:
                 png_tmp = tmp / f"{stem}-{theme}.png"
-                subprocess.run(
+                _run_drawio(
                     [
                         str(drawio_exe),
                         "-x",
@@ -440,14 +459,10 @@ def export_drawio_dual(
                         theme,
                         "--disable-update",
                         "-o",
-                        str(png_tmp),
-                        str(src),
+                        str(png_tmp.resolve()),
+                        str(abs_src),
                     ],
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                    encoding="utf-8",
-                    timeout=60,
+                    log_path,
                 )
                 dst = out_dir / f"{stem}-{theme}.webp"
                 sizes[theme] = save_lossless_webp(png_tmp.read_bytes(), dst)
