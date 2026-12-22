@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="lab-16-serving-resilience-arch" name="Lab 16 FastAPI 原生 SSE 网关与 Redis 8 弹性服务化四层架构">
+    <mxGraphModel dx="1120" dy="660" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1080" pageHeight="612" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Layer 1: 边界鉴权、限流与幂等接入层 (y=24, h=96) -->
+        <mxCell id="lane_edge" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#eef2ff;strokeColor=#6366f1;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="24" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_edge" value="01 边界接入层&#xa;鉴权限流与幂等" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c7d2fe;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#312e81;" vertex="1" parent="lane_edge">
+          <mxGeometry x="16" y="17" width="136" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="e1_auth" value="租户鉴权与追踪头贯通&#xa;X-API-Key (401) + 纯 ASGI X-Request-ID" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0e7ff;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#1e1b4b;" vertex="1" parent="lane_edge">
+          <mxGeometry x="176" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="e2_ratelimit" value="租户滑动窗口限流与输入校验&#xa;超限 429 + Retry-After / 超长 422 拦截" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c7d2fe;strokeColor=#4338ca;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#1e1b4b;" vertex="1" parent="lane_edge">
+          <mxGeometry x="462" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="e3_cache_idem" value="规范化缓存与幂等防重&#xa;X-Cache (HIT/MISS) + 并发 409 / 重放" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0e7ff;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#1e1b4b;" vertex="1" parent="lane_edge">
+          <mxGeometry x="748" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 2: 双入口服务化层 (y=180, h=96, gap=60) -->
+        <mxCell id="lane_srv" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#ecfeff;strokeColor=#0891b2;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="180" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_srv" value="02 双入口服务层&#xa;FastAPI 与 Dev" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a5f3fc;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#164e63;" vertex="1" parent="lane_srv">
+          <mxGeometry x="16" y="17" width="136" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="s1_sse" value="POST /v1/agent/stream (原生 SSE)&#xa;fastapi.sse.EventSourceResponse + 保活" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cffafe;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#083344;" vertex="1" parent="lane_srv">
+          <mxGeometry x="176" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="s2_invoke" value="POST /v1/agent/invoke (同步 JSON)&#xa;bypass_cache + asyncio.wait_for 超时熔断" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a5f3fc;strokeColor=#0e7490;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#083344;" vertex="1" parent="lane_srv">
+          <mxGeometry x="462" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="s3_dev_probe" value="langgraph dev + 探针与 OpenAPI&#xa;langgraph.json 热重载 / /healthz / /readyz" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cffafe;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#083344;" vertex="1" parent="lane_srv">
+          <mxGeometry x="748" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 3: LangGraph 运行时与安全脱敏层 (y=336, h=96, gap=60) -->
+        <mxCell id="lane_rt" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#ecfdf5;strokeColor=#059669;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="336" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_rt" value="03 Agent 运行时&#xa;流式编排与脱敏" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a7f3d0;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_rt">
+          <mxGeometry x="16" y="17" width="136" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="r1_graph" value="LangGraph 多模式异步核心图&#xa;messages / updates / custom 进度桥接" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fae5;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_rt">
+          <mxGeometry x="176" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_tools" value="云原生只读排障工具集 (ToolNode)&#xa;Pod 健康 / 网关延迟 / Runbook 清单" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fae5;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#064e3b;" vertex="1" parent="lane_rt">
+          <mxGeometry x="462" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="r3_obs" value="观测上下文与全局异常脱敏&#xa;open_observability + redact_text 滤镜" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bbf7d0;strokeColor=#047857;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_rt">
+          <mxGeometry x="748" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 4: 双模基础设施层 (y=492, h=96, gap=60) -->
+        <mxCell id="lane_infra" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="492" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_infra" value="04 基础设施层&#xa;双模存储与观测" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fde68a;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#78350f;" vertex="1" parent="lane_infra">
+          <mxGeometry x="16" y="17" width="136" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="i1_redis" value="Redis 8 双模缓存限流工厂&#xa;Lua 原子限流 / SET NX 幂等 / 内存回退" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#78350f;" vertex="1" parent="lane_infra">
+          <mxGeometry x="176" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="i2_ckpt" value="Checkpointer 双模持久化工厂&#xa;AsyncSqliteSaver &lt;-&gt; AsyncPostgresSaver" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#78350f;" vertex="1" parent="lane_infra">
+          <mxGeometry x="462" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="i3_llm_obs" value="模型与可观测后端生态&#xa;阿里云百炼 / Arize Phoenix / Langfuse v5" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fde68a;strokeColor=#b45309;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#78350f;" vertex="1" parent="lane_infra">
+          <mxGeometry x="748" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 1 内部流水线横连 -->
+        <mxCell id="e_l1_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="e1_auth" target="e2_ratelimit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_l1_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="e2_ratelimit" target="e3_cache_idem">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Corridor 1->2 纯竖向语义对齐连线（标签右偏防竖线压字） -->
+        <mxCell id="c12_1" value="放行流式租户请求" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="e1_auth" target="s1_sse">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c12_2" value="配额通过进入同步路由" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="e2_ratelimit" target="s2_invoke">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c12_3" value="就绪探活与调试对齐" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="e3_cache_idem" target="s3_dev_probe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Corridor 2->3 纯竖向语义对齐连线 -->
+        <mxCell id="c23_1" value="astream 实时推送事件帧" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="s1_sse" target="r1_graph">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c23_2" value="ainvoke 调度只读诊断" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="s2_invoke" target="r2_tools">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c23_3" value="统一配置追踪与脱敏" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#047857;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="s3_dev_probe" target="r3_obs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Corridor 3->4 纯竖向语义对齐连线 -->
+        <mxCell id="c34_1" value="前缀隔离读写缓存与限流" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="r1_graph" target="i1_redis">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c34_2" value="按 thread_id 落盘状态" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="r2_tools" target="i2_ckpt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c34_3" value="脱敏导出 Trace 与推理" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="r3_obs" target="i3_llm_obs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,12 @@
+{
+  "python_version": "3.13",
+  "source": {
+    "kind": "uv",
+    "root": "../..",
+    "package": "lab-16-serving-and-resilience"
+  },
+  "graphs": {
+    "ops_serving_agent": "./src/lab_16_serving_and_resilience/graph.py:make_langgraph_dev_graph"
+  },
+  "env": "../../.env"
+}

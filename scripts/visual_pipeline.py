@@ -117,8 +117,20 @@ html, body {
 .swagger-ui .model,
 .swagger-ui .prop-type,
 .swagger-ui label,
-.swagger-ui .btn {
+.swagger-ui .btn,
+.swagger-ui section.models h4,
+.swagger-ui section.models h4 span,
+.swagger-ui .models-control,
+.swagger-ui .model-box-control,
+.swagger-ui .model-hint {
   color: #e2e8f0 !important;
+}
+.swagger-ui .renderedMarkdown code {
+  background: #27273a !important;
+  color: #a5b4fc !important;
+}
+.swagger-ui .info a {
+  color: #818cf8 !important;
 }
 .swagger-ui .scheme-container,
 .swagger-ui .opblock-section-header,
@@ -127,6 +139,24 @@ html, body {
   background: #22222e !important;
   border-color: #334155 !important;
   box-shadow: none !important;
+}
+.swagger-ui .models-control,
+.swagger-ui .model-box-control,
+.swagger-ui .model-box,
+.swagger-ui section.models button,
+.swagger-ui section.models .model-container button {
+  background: transparent !important;
+  color: #e2e8f0 !important;
+}
+.swagger-ui section.models .model-box-control .model-title,
+.swagger-ui section.models .model-container span {
+  color: #cbd5e1 !important;
+}
+.swagger-ui section.models svg {
+  fill: #cbd5e1 !important;
+}
+.swagger-ui .model-toggle::after {
+  filter: invert(0.85) !important;
 }
 .swagger-ui .opblock {
   background: rgba(34, 34, 46, 0.85) !important;
