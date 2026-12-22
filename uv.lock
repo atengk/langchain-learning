@@ -9,6 +9,7 @@ members = [
     "lab-03-dynamic-tools-routing",
     "lab-04-stategraph-routing",
     "lab-05-streaming-events",
+    "lab-06-checkpoints-time-travel",
     "langchain-learning",
     "langchain-learning-workspace",
     "opspilot-capstone",
@@ -820,6 +821,21 @@ requires-dist = [
 name = "lab-05-streaming-events"
 version = "0.1.0"
 source = { editable = "labs/lab-05-streaming-events" }
+dependencies = [
+    { name = "langchain-learning" },
+    { name = "rich" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "langchain-learning", editable = "packages/shared" },
+    { name = "rich", specifier = ">=14.0.0" },
+]
+
+[[package]]
+name = "lab-06-checkpoints-time-travel"
+version = "0.1.0"
+source = { editable = "labs/lab-06-checkpoints-time-travel" }
 dependencies = [
     { name = "langchain-learning" },
     { name = "rich" },

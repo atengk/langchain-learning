@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="lab-06-time-travel-timeline" name="Lab 06 检查点时间线与历史分叉重放架构">
+    <mxGraphModel dx="1120" dy="660" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1080" pageHeight="612" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Layer 1: 主分支检查点链 (y=24, h=96) -->
+        <mxCell id="lane_main" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#eef2ff;strokeColor=#6366f1;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="24" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_main" value="01 主分支&#xa;检查点链" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c7d2fe;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#312e81;" vertex="1" parent="lane_main">
+          <mxGeometry x="16" y="17" width="128" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="m1_extract" value="cp-1 · extract_snapshot&#xa;拉取全量指标（count=1）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0e7ff;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#1e1b4b;" vertex="1" parent="lane_main">
+          <mxGeometry x="168" y="17" width="184" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="m2_validate" value="cp-2 · validate_rules&#xa;阈值 2.0% -> 误报 alert" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#dc2626;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#7f1d1d;" vertex="1" parent="lane_main">
+          <mxGeometry x="386" y="17" width="184" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="m3_assess" value="cp-3 · llm_risk_assess&#xa;模型研判：HIGH 风险" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#78350f;" vertex="1" parent="lane_main">
+          <mxGeometry x="604" y="17" width="184" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="m4_publish" value="cp-4 · publish_audit&#xa;原分支终态（不可变留档）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0e7ff;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#1e1b4b;" vertex="1" parent="lane_main">
+          <mxGeometry x="822" y="17" width="182" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 2: 时间旅行历史分叉重放 (y=180, h=96, gap=60) -->
+        <mxCell id="lane_fork" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#ecfdf5;strokeColor=#059669;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="180" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_fork" value="02 时间旅行&#xa;历史分叉重放" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a7f3d0;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_fork">
+          <mxGeometry x="16" y="17" width="128" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="f1_update" value="update_state 注入修正&#xa;as_node=&quot;validate_rules&quot;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fae5;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_fork">
+          <mxGeometry x="168" y="17" width="184" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_fork_cp" value="cp-fork · 新分叉检查点&#xa;阈值 5.0% -> passed" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fae5;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#064e3b;" vertex="1" parent="lane_fork">
+          <mxGeometry x="386" y="17" width="184" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="f3_replay" value="cp-5 · invoke(None) 重放&#xa;零重算上游 · LOW 风险" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fae5;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#064e3b;" vertex="1" parent="lane_fork">
+          <mxGeometry x="604" y="17" width="184" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="f4_publish" value="cp-6 · publish_audit&#xa;分叉终态（正常放行）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bbf7d0;strokeColor=#047857;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_fork">
+          <mxGeometry x="822" y="17" width="182" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 3: Durability 故障恢复与 Functional API 对比 (y=336, h=96, gap=60) -->
+        <mxCell id="lane_durability" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="336" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_durability" value="03 Durability&#xa;与容错对照" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fde68a;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#78350f;" vertex="1" parent="lane_durability">
+          <mxGeometry x="16" y="17" width="128" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="d1_sync" value="durability=&quot;sync&quot;（每步刷盘）&#xa;硬崩溃保留 3 快照 · 上游=1 次" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#78350f;" vertex="1" parent="lane_durability">
+          <mxGeometry x="168" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_exit" value="durability=&quot;exit&quot;（退出刷盘）&#xa;硬崩溃 0 检查点 · 被迫重跑=2 次" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#dc2626;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#7f1d1d;" vertex="1" parent="lane_durability">
+          <mxGeometry x="457" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="d3_func" value="Functional API (@entrypoint)&#xa;@task 自动缓存副作用 · 续跑=1 次" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#78350f;" vertex="1" parent="lane_durability">
+          <mxGeometry x="746" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 4: 公共双模存储工厂底座 (y=492, h=96, gap=60) -->
+        <mxCell id="lane_storage" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#ecfeff;strokeColor=#0891b2;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="492" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_storage" value="04 共享存储&#xa;工厂底座" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a5f3fc;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#164e63;" vertex="1" parent="lane_storage">
+          <mxGeometry x="16" y="17" width="128" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="s1_factory" value="open_checkpointer() 上下文管理&#xa;幂等 setup() · 退出闭环释放" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cffafe;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#083344;" vertex="1" parent="lane_storage">
+          <mxGeometry x="168" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="s2_sqlite" value="默认本地零依赖 · SqliteSaver&#xa;checkpoints.sqlite + WAL 并发保护" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cffafe;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#083344;" vertex="1" parent="lane_storage">
+          <mxGeometry x="457" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="s3_postgres" value="生产外部切换 · PostgresSaver&#xa;单一 POSTGRES_URI · 脱敏 Fail-Fast" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cffafe;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#083344;" vertex="1" parent="lane_storage">
+          <mxGeometry x="746" y="17" width="258" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 1 内部顺序链 -->
+        <mxCell id="e_m1_m2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="m1_extract" target="m2_validate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m2_m3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#dc2626;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="m2_validate" target="m3_assess">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m3_m4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="m3_assess" target="m4_publish">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Corridor 1->2：纯竖向连线（零穿字、零交叉） -->
+        <mxCell id="e_m1_f1" value="get_state_history 回溯" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="m1_extract" target="f1_update">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m4_f4" value="原分支 vs 分叉对照" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#64748b;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="m4_publish" target="f4_publish">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 2 内部顺序链 -->
+        <mxCell id="e_f1_f2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="f1_update" target="f2_fork_cp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_f2_f3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="f2_fork_cp" target="f3_replay">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_f3_f4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#047857;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="f3_replay" target="f4_publish">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Corridor 2->3：对齐锚点纯竖向连线 -->
+        <mxCell id="e_f1_d1" value="依赖同步检查点" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#d97706;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.3566;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="f1_update" target="d1_sync">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Corridor 3->4：纯竖向三线直连共享存储底座 -->
+        <mxCell id="e_d1_s1" value="每步同步落盘" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="d1_sync" target="s1_factory">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_d2_s2" value="本地默认 SQLite" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="d2_exit" target="s2_sqlite">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_d3_s3" value="共用 Checkpointer" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="d3_func" target="s3_postgres">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
