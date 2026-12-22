@@ -35,6 +35,7 @@ from langchain_learning import (
     AsyncCacheBackend,
     BilingualSparseEncoder,
     MilvusVectorKnowledgeBase,
+    ObservabilitySession,
     Settings,
     get_embeddings,
     get_reranker,
@@ -43,6 +44,7 @@ from langchain_learning import (
     open_async_checkpointer,
     open_async_milvus_client,
     open_async_store,
+    open_observability,
     resolve_cache_backend,
     resolve_milvus_backend,
     resolve_storage_backend,
@@ -118,6 +120,7 @@ class OpsPilotRuntime:
     mcp_tools: list[BaseTool]
     indexed_chunk_ids: list[str]
     indexed_doc_count: int
+    observability: ObservabilitySession | None = None
 
     def get_tools_by_server(self, server_prefix: str) -> list[BaseTool]:
         """按 MCP 服务命名空间前缀（如 `telemetry` / `changeops`）筛选工具子集。"""
@@ -169,8 +172,12 @@ async def open_opspilot_runtime(
     drop_old_kb: bool = False,
     index_knowledge: bool = True,
     manage_persistence: bool = True,
+    enable_observability: bool = True,
+    observability_service_name: str = "opspilot",
+    capture_spans_in_memory: bool = False,
+    export_remote_spans: bool = True,
 ) -> AsyncIterator[OpsPilotRuntime]:
-    """一键自举并闭环托管 OpsPilot 全套存储、向量知识库与双传输 FastMCP 工具。"""
+    """一键自举并闭环托管 OpsPilot 全套存储、观测上下文、向量知识库与双传输 FastMCP 工具。"""
     cfg = settings or get_settings()
     active_embeddings = embeddings or get_embeddings(settings=cfg)
     active_reranker = reranker or get_reranker(settings=cfg)
@@ -181,6 +188,18 @@ async def open_opspilot_runtime(
     )
 
     async with AsyncExitStack() as stack:
+        obs_session = (
+            stack.enter_context(
+                open_observability(
+                    settings=cfg,
+                    service_name=observability_service_name,
+                    capture_in_memory=capture_spans_in_memory,
+                    export_remote=export_remote_spans,
+                )
+            )
+            if enable_observability
+            else None
+        )
         checkpointer = (
             await stack.enter_async_context(
                 open_async_checkpointer(settings=cfg, db_path=checkpoint_db_path)
@@ -251,6 +270,7 @@ async def open_opspilot_runtime(
             mcp_tools=list(tools),
             indexed_chunk_ids=indexed_chunk_ids,
             indexed_doc_count=indexed_doc_count,
+            observability=obs_session,
         )
 
 

@@ -78,9 +78,11 @@ _TELEMETRY_SUMMARY_PROMPT = (
 
 _RUNBOOK_GRADE_PROMPT = (
     "你是严格的生产故障处置手册审计员。请审查【Milvus 混合精排候选片段】是否直接支撑当前告警：\n"
-    "1. 仅当片段明确包含与当前错误码或现象匹配的受控动作或排障步骤时标 relevant=true；\n"
-    "2. 若片段仅词面相似或完全未涵盖当前未知异常（如时钟漂移、未知第三方证书错配），"
-    "必须严格标 relevant=false 并在 gap_note 中指出缺失线索，严禁编造动作；\n"
+    "1. 仅当片段明确包含针对当前具体错误码或现象的可执行受控变更动作"
+    "（且 recommended_action 非空）时标 relevant=true；\n"
+    "2. 若片段仅命中通用人工升级规范、仅词面相似，或未涵盖当前未知异常"
+    "（如时钟漂移、未知第三方证书错配），必须严格标 relevant=false 且 "
+    "recommended_action=None，并在 gap_note 中指出缺失线索，严禁编造动作；\n"
     "3. recommended_action 仅允许 rollback_release / scale_replicas / update_pool_config / "
     "drain_canary 或 None；summary 控制在 60 字以内精炼中文。"
 )
@@ -486,6 +488,7 @@ def build_runbook_researcher_subgraph(
         ]
         is_grounded = (
             grade.relevant
+            and grade.recommended_action is not None
             and grade.confidence >= MIN_GROUNDED_CONFIDENCE
             and bool(filtered_citations)
         )

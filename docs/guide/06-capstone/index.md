@@ -13,6 +13,6 @@ description: 将第 1–5 篇全部工程模式串联为 100% 仓库自包含的
 1. **[01 · 架构全景、运维语料与双传输 MCP 底座](/guide/06-capstone/01-architecture-and-domain)**：确立 `OpsPilot` 四层全景架构与强类型领域契约，落地 7 篇运维语料入库 Milvus **向量知识库（Vector Knowledge Base）**混合精排，以及共享 WAL SQLite 运行态的 `telemetry-mcp`（Streamable HTTP）与 `changeops-mcp`（本地 `stdio`）闭环联动与统一异步运行时自举。
 2. **[02 · 5 节点主图与 Send 双并行隔离专家子图](/guide/06-capstone/02-multi-agent-rag-mcp)**：构建全异步主干状态机、跨线程历史复盘语义回忆、遥测调查与处置手册调研双状态隔离编译子图，以及高能力档位应急方案规划。
 3. **[03 · 三态人工审批、双重幂等与两段式 SSE 服务化](/guide/06-capstone/03-hitl-streaming-serving)**：落地强校验三态审批与重规划熔断、Redis/内存并发锁加 SQLite 持久账本双重幂等、防污染长期记忆闭环、Rich 流式终端、FastAPI 原生两段式 SSE 网关、零构建内嵌双模 Web 控制台以及同源 `langgraph dev` 入口。
-4. **04 · 跨中断追踪、四维评测 CI 门禁与双模切换交付**（规划实施中）：打通 Arize Phoenix 与 Langfuse v5 跨审批中断单 Trace 串联、`opspilot-eval` 六用例四维评测门禁，以及本地零依赖与外部 PostgreSQL / Milvus / Redis 8 的生产切换交付清单。
+4. **[04 · 跨中断追踪、四维评测 CI 门禁与双模切换交付](/guide/06-capstone/04-observability-eval-delivery)**：打通 Arize Phoenix 与 Langfuse v5 跨审批中断单 Trace 串联、`opspilot-eval` 六用例四维评测门禁，以及本地零依赖与外部 PostgreSQL / Milvus / Redis 8 的生产切换交付清单。
 
 > 开始前请确认已在仓库根目录执行 `uv sync --all-packages` 与 `uv run lc-doctor`，详见 [环境配置契约](/reference/env-contract)。

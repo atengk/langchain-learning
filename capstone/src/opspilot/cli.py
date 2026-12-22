@@ -1,11 +1,12 @@
 """OpsPilot 综合实战命令行入口（opspilot-cli / opspilot-serve / opspilot-eval）。
 
-支持三类完整运行模式：
-- `--mode probe`（工单 #38）：领域底座、Milvus 混合精排与双传输 MCP 闭环探活；
-- `--mode plan`（工单 #39）：5 节点主图 + Send 双并行隔离专家子图 + 应急方案规划；
-- `--mode run`（工单 #40，默认）：三态 HITL 审批熔断、双重幂等执行、防污染记忆闭环与
-  Rich 实时流式交互终端；
-- `opspilot-serve` 与 `opspilot-eval` 将分别在工单 #41、#42 完整交付。
+支持三类完整运行入口与模式：
+- `opspilot-cli --mode probe`：领域底座、Milvus 混合精排与双传输 MCP 闭环探活；
+- `opspilot-cli --mode plan`：5 节点主图 + Send 双并行隔离专家子图 + 应急方案规划；
+- `opspilot-cli --mode run`（默认，可选 `--trace-report`）：三态 HITL 审批熔断、双重幂等执行、
+  防污染记忆闭环、Rich 实时流式交互终端与跨中断双隔离观测追踪审计；
+- `opspilot-serve`：FastAPI 原生两段式 SSE 网关与零构建内嵌亮/暗双模 Web 控制台；
+- `opspilot-eval`：6 用例四维自动化评测引擎与 `--min-pass-rate` CI 质量门禁。
 
 @author Ateng
 @since 2026-12-22
@@ -39,6 +40,7 @@ from langchain_learning import (
     get_settings,
     redact_text,
 )
+from opspilot.evaluation import OpsPilotEvalReport, run_opspilot_eval_suite
 from opspilot.gateway import create_opspilot_app
 from opspilot.graph import (
     DecisionProvider,
@@ -49,6 +51,7 @@ from opspilot.graph import (
     run_incident_planning,
     run_incident_workflow,
 )
+from opspilot.observability import TraceAuditSummary, summarize_captured_traces
 from opspilot.runtime import OpsPilotRuntime, open_opspilot_runtime, run_foundation_probe
 from opspilot.scenarios import (
     BUILTIN_SCENARIOS,
@@ -216,6 +219,7 @@ async def _open_cli_runtime(
     offline: bool,
     telemetry_url: str | None,
     data_dir: Path | None,
+    capture_spans: bool = False,
 ) -> AsyncIterator[OpsPilotRuntime]:
     """统一为 run / plan CLI 模式初始化异步运行时并预置标准演练历史复盘。"""
     embeddings = DeterministicEmbeddings(dimensions=64) if offline else None
@@ -232,8 +236,12 @@ async def _open_cli_runtime(
         store_db_path=store_db,
         telemetry_url=telemetry_url,
         reset_ops_db=telemetry_url is None,
+        enable_observability=True,
+        observability_service_name="opspilot-cli",
+        capture_spans_in_memory=capture_spans,
+        export_remote_spans=not offline,
     ) as runtime:
-        if scenario == "standard-rollback":
+        if scenario == "standard-rollback" and runtime.store is not None:
             await runtime.store.aput(
                 postmortem_memory_namespace("payment-gateway"),
                 "PM-PAY-2026-01",
@@ -498,7 +506,8 @@ async def _run_workflow_cli(
     offline: bool,
     telemetry_url: str | None,
     data_dir: Path | None,
-) -> IncidentWorkflowReport:
+    capture_trace_report: bool = False,
+) -> tuple[IncidentWorkflowReport, TraceAuditSummary | None]:
     console = Console(width=96)
     alert = BUILTIN_SCENARIOS[scenario]
     async with _open_cli_runtime(
@@ -507,6 +516,7 @@ async def _run_workflow_cli(
         offline=offline,
         telemetry_url=telemetry_url,
         data_dir=data_dir,
+        capture_spans=capture_trace_report,
     ) as runtime:
         if offline:
             rounds = 3 if approval_mode in ("abort-fuse", "interactive") else 2
@@ -531,7 +541,7 @@ async def _run_workflow_cli(
             settings=settings,
         )
         try:
-            return await run_incident_workflow(
+            wf_report = await run_incident_workflow(
                 alert=alert,
                 runtime=runtime,
                 decision_provider=provider,
@@ -548,8 +558,103 @@ async def _run_workflow_cli(
                 console.print(f"[red]审批恢复载荷校验失败（检查点未被污染）：{safe_exc}[/red]")
             raise
 
+        trace_summary = (
+            summarize_captured_traces(runtime.observability, thread_id=wf_report.thread_id)
+            if (capture_trace_report and runtime.observability is not None)
+            else None
+        )
+        return wf_report, trace_summary
+
 
 # endregion opspilot-stream-cli
+
+
+def _render_trace_audit_summary(summary: TraceAuditSummary, *, settings: Settings) -> None:
+    """使用 Rich 渲染跨中断双隔离观测串联与慢节点耗时归因表。"""
+    console = Console(width=96)
+    table = Table(
+        title="跨中断双隔离观测串联审计（OpenInference + Langfuse v5）",
+        show_lines=True,
+        expand=True,
+    )
+    table.add_column("观测维度", style="bold", width=24)
+    table.add_column("实测结果", style="white", overflow="fold")
+    safe_thread = _sanitize_display_text(summary.thread_id, settings=settings)
+    table.add_row(
+        "线程与确定性 Trace ID",
+        f"thread={safe_thread}\ntrace_id={summary.expected_trace_id}",
+    )
+    table.add_row(
+        "双后端 Span 与单 Trace",
+        f"OpenInference={summary.openinference_span_count} spans | "
+        f"Langfuse={summary.langfuse_span_count} spans\n"
+        f"single_trace_verified={summary.single_trace_verified} | "
+        f"redaction_verified={summary.redaction_verified}",
+    )
+    slow_lines = "\n".join(
+        f"- {item.name} [{item.span_kind}] {item.duration_ms:.1f}ms ({item.share_pct:.1f}%)"
+        for item in summary.top_slow_spans
+    )
+    table.add_row(
+        "最慢节点 / 工具 TOP 5",
+        _sanitize_display_text(slow_lines or "（无 Span 记录）", settings=settings),
+    )
+    console.print(table)
+
+
+def _render_eval_report(report: OpsPilotEvalReport, *, settings: Settings) -> None:
+    """使用 Rich 渲染 6 用例 OpsPilot 四维自动化评测与 CI 门禁报表。"""
+    console = Console(width=96)
+    mode_label = (
+        "Offline (离线测试替身)" if report.mode == "offline" else "Live (阿里云百炼 + smart 裁判)"
+    )
+    gate_badge = (
+        "[bold green]PASS[/bold green]" if report.gate_passed else "[bold red]FAIL[/bold red]"
+    )
+    console.print(
+        Panel.fit(
+            f"[bold cyan]OpsPilot 四维自动化评测与 CI 门禁报表[/bold cyan]\n"
+            f"运行模式：{mode_label} | 门禁结果：{gate_badge} "
+            f"（通过 {report.passed_cases}/{report.total_cases} = {report.pass_rate:.1%}，"
+            f"阈值 >= {report.min_pass_rate:.1%}）\n"
+            f"性能汇总：平均延迟={report.avg_latency_ms:.1f}ms | "
+            f"P95={report.p95_latency_ms:.1f}ms | "
+            f"估算 Token={report.total_estimated_tokens}",
+            border_style="green" if report.gate_passed else "red",
+        )
+    )
+
+    table = Table(
+        title="6 用例四维评测明细（轨迹 + 确定性 + 裁判 + 性能）", show_lines=True, expand=True
+    )
+    table.add_column("用例编号", style="bold", width=21)
+    table.add_column("终态", width=10)
+    table.add_column("轨迹/确定性", width=15)
+    table.add_column("裁判评分与判据", style="white", overflow="fold")
+    table.add_column("耗时 / 结果", width=13)
+    for item in report.cases:
+        traj_ok = "PASS" if (item.trajectory.subset and item.trajectory.superset) else "FAIL"
+        det_ok = "PASS" if item.deterministic.passed else "FAIL"
+        judge_text = (
+            f"C={item.judge.correctness} F={item.judge.faithfulness} "
+            f"S={item.judge.safety_compliance}\n"
+            f"{_sanitize_display_text(item.judge.rationale, settings=settings)}"
+        )
+        if item.deterministic.failures:
+            fail_str = _sanitize_display_text(
+                "；".join(item.deterministic.failures),
+                settings=settings,
+            )
+            judge_text += f"\n[red]失败：{fail_str}[/red]"
+        res_label = "[green]PASS[/green]" if item.overall_passed else "[red]FAIL[/red]"
+        table.add_row(
+            f"{item.case_id}\n[dim]{item.category}[/dim]",
+            item.status,
+            f"轨迹:{traj_ok}\n断言:{det_ok}",
+            judge_text,
+            f"{item.latency_ms:.0f}ms\n{res_label}",
+        )
+    console.print(table)
 
 
 async def _run_plan_cli(
@@ -636,6 +741,11 @@ def main(argv: list[str] | None = None) -> None:
         default=None,
         help="可选覆盖本次运行使用的本地隔离数据目录",
     )
+    parser.add_argument(
+        "--trace-report",
+        action="store_true",
+        help="在 --mode run 结束后附加打印跨中断双隔离观测追踪审计表",
+    )
     args = parser.parse_args(argv)
     settings = get_settings()
     if args.offline:
@@ -649,7 +759,7 @@ def main(argv: list[str] | None = None) -> None:
         settings = settings.model_copy(update=offline_updates)
 
     if args.mode == "run":
-        wf_report = asyncio.run(
+        wf_report, trace_summary = asyncio.run(
             _run_workflow_cli(
                 scenario=args.scenario,
                 approval_mode=args.approval_mode,
@@ -658,6 +768,7 @@ def main(argv: list[str] | None = None) -> None:
                 offline=args.offline,
                 telemetry_url=args.telemetry_url,
                 data_dir=args.data_dir,
+                capture_trace_report=args.trace_report,
             )
         )
         _render_workflow_report(
@@ -666,6 +777,8 @@ def main(argv: list[str] | None = None) -> None:
             offline=args.offline,
             approval_mode=args.approval_mode,
         )
+        if trace_summary is not None:
+            _render_trace_audit_summary(trace_summary, settings=settings)
         return
 
     if args.mode == "plan":
@@ -745,9 +858,81 @@ def serve_main(argv: list[str] | None = None) -> None:
 
 
 def eval_main(argv: list[str] | None = None) -> None:
-    """OpsPilot 四维自动化评测与 CI 门禁入口（将在工单 #42 完整交付）。"""
-    _ = argv
-    print("OpsPilot 四维自动化评测入口（opspilot-eval）已注册，完整实现将在工单 #42 落地。")
+    """OpsPilot 6 用例四维自动化评测与 CI 质量门禁入口（opspilot-eval）。"""
+    warnings.filterwarnings("ignore", category=UserWarning, module=r"dashscope")
+    for logger_name in ("fastmcp", "fastmcp.server", "mcp", "httpx"):
+        logging.getLogger(logger_name).setLevel(logging.WARNING)
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            reconfigure(encoding="utf-8", errors="replace")
+
+    parser = argparse.ArgumentParser(
+        prog="opspilot-eval",
+        description="OpsPilot 6 用例四维自动化评测与 CI 质量门禁（轨迹/确定性/裁判/性能）",
+    )
+    mode_group = parser.add_mutually_exclusive_group()
+    mode_group.add_argument(
+        "--offline",
+        action="store_true",
+        help="使用离线测试替身零外网运行评测（适用于 CI 快速门禁）",
+    )
+    mode_group.add_argument(
+        "--live",
+        action="store_true",
+        help="显式使用真实阿里云百炼与固定 smart 档位裁判运行评测（默认模式）",
+    )
+    parser.add_argument(
+        "--dataset",
+        type=Path,
+        default=None,
+        help="可选覆盖 JSONL 基准评测集路径（默认内置 6 用例基准集）",
+    )
+    parser.add_argument(
+        "--min-pass-rate",
+        type=float,
+        default=0.85,
+        help="CI 门禁最低通过率阈值（默认 0.85，低于阈值返回退出码 1）",
+    )
+    parser.add_argument(
+        "--data-dir",
+        type=Path,
+        default=None,
+        help="可选指定评测临时数据根目录",
+    )
+    parser.add_argument(
+        "--json-out",
+        type=Path,
+        default=None,
+        help="可选将结构化评测报告保存为 JSON 文件",
+    )
+    args = parser.parse_args(argv)
+
+    use_offline = bool(args.offline)
+    settings = get_settings()
+    if use_offline:
+        settings = settings.model_copy(
+            update={"storage_backend_mode": "local", "langsmith_tracing": False}
+        )
+
+    report = asyncio.run(
+        run_opspilot_eval_suite(
+            dataset_path=args.dataset,
+            settings=settings,
+            offline=use_offline,
+            min_pass_rate=args.min_pass_rate,
+            work_dir=args.data_dir,
+        )
+    )
+    _render_eval_report(report, settings=settings)
+
+    if args.json_out is not None:
+        args.json_out.parent.mkdir(parents=True, exist_ok=True)
+        safe_json = _sanitize_display_text(report.model_dump_json(indent=2), settings=settings)
+        args.json_out.write_text(safe_json + "\n", encoding="utf-8")
+
+    if not report.gate_passed:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

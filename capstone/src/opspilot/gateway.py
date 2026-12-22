@@ -56,6 +56,7 @@ from opspilot.graph import (
     build_opspilot_graph,
     postmortem_memory_namespace,
 )
+from opspilot.observability import build_opspilot_run_config
 from opspilot.runtime import OpsPilotRuntime, open_opspilot_runtime
 from opspilot.scenarios import (
     build_offline_scenario_models,
@@ -341,6 +342,9 @@ def create_opspilot_app(
     rate_limit_window_seconds: float = 60.0,
     inference_timeout_seconds: float = 90.0,
     max_summary_chars: int = DEFAULT_MAX_SUMMARY_CHARS,
+    enable_observability: bool = True,
+    capture_spans_in_memory: bool = False,
+    export_remote_spans: bool = True,
 ) -> FastAPI:
     """构建 OpsPilot 生产级 FastAPI 两段式 SSE 网关与内嵌双模 Web 控制台应用。"""
     base_cfg = settings or get_settings()
@@ -385,6 +389,10 @@ def create_opspilot_app(
                     store_db_path=store_db,
                     telemetry_url=telemetry_url,
                     reset_ops_db=telemetry_url is None,
+                    enable_observability=enable_observability,
+                    observability_service_name="opspilot-gateway",
+                    capture_spans_in_memory=capture_spans_in_memory,
+                    export_remote_spans=export_remote_spans,
                 )
             )
             # 预置历史成功复盘供标准剧本首次即演示跨线程回忆
@@ -837,12 +845,19 @@ def create_opspilot_app(
         )
         yield ServerSentEvent(comment="keepalive")
 
-        config = {"configurable": {"thread_id": thread_id}}
+        state_config = {"configurable": {"thread_id": thread_id}}
+        run_config = build_opspilot_run_config(
+            gw.ops_runtime,
+            thread_id=thread_id,
+            phase=phase,
+            tenant_id=tenant_id,
+            request_id=request_id,
+        )
         try:
             async with asyncio.timeout(inference_timeout_seconds):
                 async for mode, chunk in graph.astream(
                     stream_input,
-                    config=config,
+                    config=run_config,
                     stream_mode=["messages", "updates", "custom"],
                 ):
                     if mode == "custom" and isinstance(chunk, dict):
@@ -864,7 +879,7 @@ def create_opspilot_app(
                         ):
                             yield _make_event("token", {"delta": msg.content})
 
-            snapshot = await graph.aget_state(config)
+            snapshot = await graph.aget_state(state_config)
             interrupt_data = _extract_interrupt_event(thread_id, snapshot, settings=cfg)
             if interrupt_data is not None:
                 yield _make_event("interrupt", interrupt_data)
@@ -918,6 +933,10 @@ def create_opspilot_app(
                 )
             else:
                 raise
+        finally:
+            if gw.ops_runtime.observability is not None:
+                with suppress(Exception):
+                    gw.ops_runtime.observability.flush()
 
     @app.post(
         "/api/v1/incidents/stream",

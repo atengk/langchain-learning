@@ -266,9 +266,12 @@ class TestDualTransportMCPAndRuntime:
         route_paths = {getattr(r, "path", "") for r in captured_serve["app"].routes}
         assert "/api/v1/incidents/stream" in route_paths
 
-        eval_main([])
+        # opspilot-eval 已在工单 #42 正式落地，校验其帮助与命令行入口注册正常
+        with pytest.raises(SystemExit) as help_exc:
+            eval_main(["--help"])
+        assert help_exc.value.code == 0
         stub_out = capfd.readouterr().out
-        assert "OpsPilot" in stub_out
+        assert "opspilot-eval" in stub_out
 
 
 @pytest.mark.live

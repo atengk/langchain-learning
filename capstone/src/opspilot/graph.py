@@ -40,6 +40,7 @@ from langchain_learning import (
     get_settings,
     redact_text,
 )
+from opspilot.observability import build_opspilot_run_config
 from opspilot.runtime import OpsPilotRuntime, extract_mcp_json_payload, open_opspilot_runtime
 from opspilot.schemas import (
     ACTION_ALLOWED_PARAM_KEYS,
@@ -1000,7 +1001,14 @@ async def run_incident_planning(
         enable_hitl=False,
     )
     thread_id = f"opspilot:plan:{alert.incident_id}"
-    config = {"configurable": {"thread_id": thread_id}}
+    state_config = {"configurable": {"thread_id": thread_id}}
+    run_config = build_opspilot_run_config(
+        runtime,
+        thread_id=thread_id,
+        phase="plan",
+        tenant_id=alert.tenant_id,
+        service=alert.service,
+    )
     initial_state: OpsPilotState = {
         "incident_id": alert.incident_id,
         "tenant_id": alert.tenant_id,
@@ -1013,15 +1021,20 @@ async def run_incident_planning(
     }
 
     custom_events: list[dict[str, Any]] = []
-    async for mode, chunk in graph.astream(
-        initial_state,
-        config=config,
-        stream_mode=["updates", "custom"],
-    ):
-        if mode == "custom" and isinstance(chunk, dict):
-            custom_events.append(chunk)
+    try:
+        async for mode, chunk in graph.astream(
+            initial_state,
+            config=run_config,
+            stream_mode=["updates", "custom"],
+        ):
+            if mode == "custom" and isinstance(chunk, dict):
+                custom_events.append(chunk)
+    finally:
+        if runtime.observability is not None:
+            with suppress(Exception):
+                runtime.observability.flush()
 
-    snapshot = await graph.aget_state(config)
+    snapshot = await graph.aget_state(state_config)
     values = dict(snapshot.values)
     plan = RemediationPlan.model_validate(values["plan"])
     resolved_status: WorkflowStatus | Literal["awaiting_approval"] = values.get(
@@ -1063,7 +1076,7 @@ async def run_incident_workflow(
         enable_hitl=True,
     )
     resolved_thread = thread_id or f"opspilot:{alert.incident_id}"
-    config = {"configurable": {"thread_id": resolved_thread}}
+    state_config = {"configurable": {"thread_id": resolved_thread}}
     initial_state: OpsPilotState = {
         "incident_id": alert.incident_id,
         "tenant_id": alert.tenant_id,
@@ -1077,10 +1090,17 @@ async def run_incident_workflow(
 
     custom_events: list[dict[str, Any]] = []
 
-    async def _consume(stream_input: Any) -> None:
+    async def _consume(stream_input: Any, *, phase: str) -> None:
+        run_config = build_opspilot_run_config(
+            runtime,
+            thread_id=resolved_thread,
+            phase=phase,
+            tenant_id=alert.tenant_id,
+            service=alert.service,
+        )
         async for mode, chunk in graph.astream(
             stream_input,
-            config=config,
+            config=run_config,
             stream_mode=["updates", "custom"],
         ):
             if mode == "custom" and isinstance(chunk, dict):
@@ -1088,32 +1108,37 @@ async def run_incident_workflow(
                 if on_event is not None:
                     on_event(chunk)
 
-    await _consume(initial_state)
-
     interrupt_rounds = 0
     max_rounds = max_replan + 2
-    while interrupt_rounds < max_rounds:
-        snapshot = await graph.aget_state(config)
-        if not snapshot.interrupts:
-            break
-        interrupt_rounds += 1
-        raw_payload = snapshot.interrupts[0].value
-        payload = dict(raw_payload) if isinstance(raw_payload, dict) else {"value": raw_payload}
-        raw_decision = decision_provider(payload, interrupt_rounds)
-        if inspect.isawaitable(raw_decision):
-            raw_decision = await raw_decision
-        resume_payload = (
-            raw_decision.model_dump(mode="json")
-            if isinstance(raw_decision, ApprovalDecision)
-            else dict(raw_decision)
-        )
-        await _consume(Command(resume=resume_payload))
-    else:
-        final_check = await graph.aget_state(config)
-        if final_check.interrupts:
-            raise RuntimeError(f"中断审批轮次超过上限 {max_rounds}，已终止循环。")
+    try:
+        await _consume(initial_state, phase="initial")
 
-    final_snapshot = await graph.aget_state(config)
+        while interrupt_rounds < max_rounds:
+            snapshot = await graph.aget_state(state_config)
+            if not snapshot.interrupts:
+                break
+            interrupt_rounds += 1
+            raw_payload = snapshot.interrupts[0].value
+            payload = dict(raw_payload) if isinstance(raw_payload, dict) else {"value": raw_payload}
+            raw_decision = decision_provider(payload, interrupt_rounds)
+            if inspect.isawaitable(raw_decision):
+                raw_decision = await raw_decision
+            resume_payload = (
+                raw_decision.model_dump(mode="json")
+                if isinstance(raw_decision, ApprovalDecision)
+                else dict(raw_decision)
+            )
+            await _consume(Command(resume=resume_payload), phase=f"resume_r{interrupt_rounds}")
+        else:
+            final_check = await graph.aget_state(state_config)
+            if final_check.interrupts:
+                raise RuntimeError(f"中断审批轮次超过上限 {max_rounds}，已终止循环。")
+    finally:
+        if runtime.observability is not None:
+            with suppress(Exception):
+                runtime.observability.flush()
+
+    final_snapshot = await graph.aget_state(state_config)
     values = dict(final_snapshot.values)
     decision_val = values.get("approval_decision")
     receipt_val = values.get("execution_receipt")
