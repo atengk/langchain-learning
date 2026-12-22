@@ -18,18 +18,15 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from opspilot.schemas import ALLOWED_CHANGE_ACTIONS, ALLOWED_SERVICES
+from opspilot.schemas import (
+    ACTION_ALLOWED_PARAM_KEYS,
+    ALLOWED_CHANGE_ACTIONS,
+    ALLOWED_SERVICES,
+)
 
 DEFAULT_OPS_DB_PATH = (
     Path(__file__).resolve().parents[3] / ".local-data" / "opspilot" / "ops_state.sqlite"
 )
-
-_ACTION_ALLOWED_PARAM_KEYS: dict[str, frozenset[str]] = {
-    "rollback_release": frozenset({"target_version"}),
-    "scale_replicas": frozenset({"replicas", "canary_percent"}),
-    "update_pool_config": frozenset({"pool_size", "rate_limit_rps"}),
-    "drain_canary": frozenset({"canary_percent"}),
-}
 
 _SEED_SERVICES: tuple[tuple[Any, ...], ...] = (
     (
@@ -464,7 +461,7 @@ class SharedOpsStateStore:
             raise ValueError(f"拒绝非白名单变更动作 {action!r}：仅允许受控动作 {allowed}。")
 
         raw_params = dict(params or {})
-        allowed_keys = _ACTION_ALLOWED_PARAM_KEYS[cleaned_action]
+        allowed_keys = ACTION_ALLOWED_PARAM_KEYS[cleaned_action]  # type: ignore[index]
         illegal_keys = set(raw_params) - allowed_keys
         if illegal_keys:
             bad = ", ".join(sorted(illegal_keys))

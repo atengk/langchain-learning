@@ -43,15 +43,13 @@ ALLOWED_CHANGE_ACTIONS: tuple[ChangeAction, ...] = (
     "update_pool_config",
     "drain_canary",
 )
-ALLOWED_EDITABLE_PARAM_KEYS: frozenset[str] = frozenset(
-    {
-        "target_version",
-        "replicas",
-        "canary_percent",
-        "pool_size",
-        "rate_limit_rps",
-    }
-)
+ACTION_ALLOWED_PARAM_KEYS: dict[ChangeAction, frozenset[str]] = {
+    "rollback_release": frozenset({"target_version"}),
+    "scale_replicas": frozenset({"replicas", "canary_percent"}),
+    "update_pool_config": frozenset({"pool_size", "rate_limit_rps"}),
+    "drain_canary": frozenset({"canary_percent"}),
+}
+ALLOWED_EDITABLE_PARAM_KEYS: frozenset[str] = frozenset().union(*ACTION_ALLOWED_PARAM_KEYS.values())
 
 
 # region opspilot-schemas
@@ -147,8 +145,17 @@ class RemediationPlan(BaseModel):
 
     @model_validator(mode="after")
     def _validate_execution_action(self) -> RemediationPlan:
-        if self.requires_execution and self.action is None:
-            raise ValueError("当 requires_execution=True 时必须指定白名单受控动作 action。")
+        if self.requires_execution:
+            if self.action is None:
+                raise ValueError("当 requires_execution=True 时必须指定白名单受控动作 action。")
+            allowed_keys = ACTION_ALLOWED_PARAM_KEYS[self.action]
+            illegal_keys = set(self.params) - allowed_keys
+            if illegal_keys:
+                bad = ", ".join(sorted(illegal_keys))
+                ok = ", ".join(sorted(allowed_keys))
+                raise ValueError(
+                    f"受控动作 {self.action!r} 的 params 包含非白名单键：{bad}（仅允许 {ok}）。"
+                )
         return self
 
 

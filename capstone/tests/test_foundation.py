@@ -83,6 +83,20 @@ class TestDomainSchemas:
         assert escalate_plan.requires_execution is False
         assert escalate_plan.action is None
 
+        with pytest.raises(ValidationError):
+            RemediationPlan(
+                incident_id="INC-2026-0003",
+                plan_version=1,
+                idempotency_key="INC-2026-0003:v1",
+                service="payment-gateway",
+                action="rollback_release",
+                params={"target_version": "v2.18.3", "shell_cmd": "whoami"},
+                risk_level="high",
+                requires_execution=True,
+                rationale="含非白名单参数键应被直接拦截",
+                rollback_steps=[],
+            )
+
     def test_approval_decision_enforces_reject_reason_and_edit_whitelist(self) -> None:
         with pytest.raises(ValidationError):
             ApprovalDecision(action="reject", reviewer="sre-lead", reason="   ")

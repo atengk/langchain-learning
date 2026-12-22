@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="opspilot-orchestration-graph" name="OpsPilot 5 节点全异步主图与 Send 双并行状态隔离专家子图拓扑">
+    <mxGraphModel dx="1120" dy="660" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1080" pageHeight="612" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Layer 1: 分诊受理与跨线程回忆层 (y=24, h=96) -->
+        <mxCell id="lane_triage" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#eef2ff;strokeColor=#6366f1;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="24" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_triage" value="01 分诊扇出层&#xa;记忆回忆与路由" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c7d2fe;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#312e81;" vertex="1" parent="lane_triage">
+          <mxGeometry x="16" y="17" width="136" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_alert" value="IncidentAlert 与流式通道&#xa;JSON 安全状态 / get_stream_writer 进度" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0e7ff;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#1e1b4b;" vertex="1" parent="lane_triage">
+          <mxGeometry x="176" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_supervisor" value="triage_supervisor [fast]&#xa;告警归类 / 产出 TriageBrief 与 Send 扇出" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c7d2fe;strokeColor=#4338ca;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#1e1b4b;" vertex="1" parent="lane_triage">
+          <mxGeometry x="462" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_memory" value="长期记忆 Store 语义回忆&#xa;(&quot;opspilot&quot;, &quot;postmortems&quot;, service)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0e7ff;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#1e1b4b;" vertex="1" parent="lane_triage">
+          <mxGeometry x="748" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 2: Send 双并行状态隔离专家子图层 (y=180, h=96, gap=60) -->
+        <mxCell id="lane_sub" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#ecfeff;strokeColor=#0891b2;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="180" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_sub" value="02 隔离专家层&#xa;Send 并行子图" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a5f3fc;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#164e63;" vertex="1" parent="lane_sub">
+          <mxGeometry x="16" y="17" width="136" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="s1_telemetry" value="telemetry_investigator (编译子图)&#xa;create_agent + 熔断/脱敏 MW + 遥测 MCP" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cffafe;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#083344;" vertex="1" parent="lane_sub">
+          <mxGeometry x="176" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="s2_isolation" value="私有状态隔离边界 (零泄漏)&#xa;raw_tool_logs / candidate_docs 留存子图" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a5f3fc;strokeColor=#0e7490;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#083344;" vertex="1" parent="lane_sub">
+          <mxGeometry x="462" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="s3_runbook" value="runbook_researcher (编译子图)&#xa;Milvus 混合精排 -&gt; 评分 -&gt; 至多 1 次改写" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cffafe;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#083344;" vertex="1" parent="lane_sub">
+          <mxGeometry x="748" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 3: 出参投影汇聚与高能力规划层 (y=336, h=96, gap=60) -->
+        <mxCell id="lane_plan" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#ecfdf5;strokeColor=#059669;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="336" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_plan" value="03 汇聚规划层&#xa;强类型方案生成" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a7f3d0;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_plan">
+          <mxGeometry x="16" y="17" width="136" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_tele_out" value="TelemetryFinding 公开投影&#xa;health / P99 / 错误率 / 近期发布摘要" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fae5;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#064e3b;" vertex="1" parent="lane_plan">
+          <mxGeometry x="176" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_planner" value="remediation_planner [smart]&#xa;融合双证据与驳回理由 -&gt; 版本化幂等计划" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bbf7d0;strokeColor=#047857;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_plan">
+          <mxGeometry x="462" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_rb_out" value="RunbookEvidence 公开投影&#xa;grounded / 权威引用 / 建议动作或低置信" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fae5;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#064e3b;" vertex="1" parent="lane_plan">
+          <mxGeometry x="748" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 4: 主干后半程（approval_gate -> change_executor -> postmortem_writer）(y=492, h=96, gap=60) -->
+        <mxCell id="lane_down" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="492" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_down" value="04 审批执行层&#xa;主干后半程骨架" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fde68a;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#78350f;" vertex="1" parent="lane_down">
+          <mxGeometry x="16" y="17" width="136" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="d1_approval" value="approval_gate (零副作用门控)&#xa;三态审批 / 熔断或低置信直转复盘" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fde68a;strokeColor=#b45309;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#78350f;" vertex="1" parent="lane_down">
+          <mxGeometry x="176" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="d2_executor" value="change_executor (独立受控节点)&#xa;审批放行后双重幂等执行与健康翻转复验" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#78350f;" vertex="1" parent="lane_down">
+          <mxGeometry x="462" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="d3_postmortem" value="postmortem_writer (统一留痕)&#xa;全终态报告 / 仅 resolved 回写长期记忆" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#78350f;" vertex="1" parent="lane_down">
+          <mxGeometry x="748" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 1 内部输入横连（告警与记忆均汇聚至 triage_supervisor） -->
+        <mxCell id="e_l1_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t1_alert" target="t2_supervisor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_l1_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=1.6;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t3_memory" target="t2_supervisor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 2 内部私有状态隔离虚线 -->
+        <mxCell id="e_l2_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#0891b2;strokeWidth=1.4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s1_telemetry" target="s2_isolation">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_l2_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#0891b2;strokeWidth=1.4;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s3_runbook" target="s2_isolation">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 3 内部双投影汇聚横连 -->
+        <mxCell id="e_l3_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="p1_tele_out" target="p2_planner">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_l3_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.6;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="p3_rb_out" target="p2_planner">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 4 内部主干流转横连（approval_gate -> change_executor -> postmortem_writer） -->
+        <mxCell id="e_l4_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="d1_approval" target="d2_executor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_l4_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="d2_executor" target="d3_postmortem">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Corridor 1->2：全部 Send 并行扇出边统一由 triage_supervisor 在 60px 纯白走廊分叉发出 -->
+        <mxCell id="c12_left" value="Send 派发遥测子图" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;verticalAlign=bottom;labelBackgroundColor=none;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t2_supervisor" target="s1_telemetry">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="556" y="150" />
+              <mxPoint x="334" y="150" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c12_right" value="Send 派发手册子图" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;verticalAlign=bottom;labelBackgroundColor=none;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="t2_supervisor" target="s3_runbook">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="684" y="150" />
+              <mxPoint x="906" y="150" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Corridor 2->3：双子图显式投影至父图公开契约 -->
+        <mxCell id="c23_1" value="仅投影结构化遥测结论" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="s1_telemetry" target="p1_tele_out">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c23_3" value="仅投影带引用证据摘要" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="s3_runbook" target="p3_rb_out">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Corridor 3->4：remediation_planner 统一走 60px 空白走廊提交至 approval_gate -->
+        <mxCell id="c34_plan" value="提交 vN 应急计划门控" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.8;fontFamily=Microsoft YaHei;fontSize=11;verticalAlign=bottom;labelBackgroundColor=none;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="p2_planner" target="d1_approval">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="620" y="462" />
+              <mxPoint x="334" y="462" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
