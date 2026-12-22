@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling>=1.26.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lab-09-agentic-rag"
+version = "0.1.0"
+description = "Lab 09：基于 LangGraph 6 节点自反思 StateGraph、确定性引用核验与上限拒答熔断的零幻觉合规与故障手册问答"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "langchain-learning",
+  "langchain-text-splitters>=1.0.0",
+  "pyyaml>=6.0.0",
+  "rich>=14.0.0",
+]
+
+[project.scripts]
+lab-09-agentic-rag = "lab_09_agentic_rag.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lab_09_agentic_rag"]

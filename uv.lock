@@ -20,6 +20,7 @@ members = [
     "lab-06-checkpoints-time-travel",
     "lab-07-long-term-memory",
     "lab-08-hybrid-rag-rerank",
+    "lab-09-agentic-rag",
     "langchain-learning",
     "langchain-learning-workspace",
     "opspilot-capstone",
@@ -1208,6 +1209,25 @@ requires-dist = [
 name = "lab-08-hybrid-rag-rerank"
 version = "0.1.0"
 source = { editable = "labs/lab-08-hybrid-rag-rerank" }
+dependencies = [
+    { name = "langchain-learning" },
+    { name = "langchain-text-splitters" },
+    { name = "pyyaml" },
+    { name = "rich" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "langchain-learning", editable = "packages/shared" },
+    { name = "langchain-text-splitters", specifier = ">=1.0.0" },
+    { name = "pyyaml", specifier = ">=6.0.0" },
+    { name = "rich", specifier = ">=14.0.0" },
+]
+
+[[package]]
+name = "lab-09-agentic-rag"
+version = "0.1.0"
+source = { editable = "labs/lab-09-agentic-rag" }
 dependencies = [
     { name = "langchain-learning" },
     { name = "langchain-text-splitters" },
