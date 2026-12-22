@@ -1,0 +1,12 @@
+{
+  "python_version": "3.13",
+  "source": {
+    "kind": "uv",
+    "root": "..",
+    "package": "opspilot-capstone"
+  },
+  "graphs": {
+    "opspilot": "./src/opspilot/graph.py:make_langgraph_dev_graph"
+  },
+  "env": "../.env"
+}

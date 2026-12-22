@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Any
 
 import pytest
 from langchain_core.messages import ToolMessage
@@ -235,6 +236,7 @@ class TestDualTransportMCPAndRuntime:
         self,
         isolated_local_settings: Settings,
         tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
         capfd: pytest.CaptureFixture[str],
     ) -> None:
         _ = isolated_local_settings
@@ -251,7 +253,19 @@ class TestDualTransportMCPAndRuntime:
         assert "OpsPilot" in out
         assert "critical" in out and "healthy" in out
 
-        serve_main([])
+        # opspilot-serve 已在工单 #41 正式落地，校验其命令行参数解析与 ASGI 应用装配
+        captured_serve: dict[str, Any] = {}
+
+        def _fake_uvicorn_run(app: Any, *, host: str, port: int, log_level: str) -> None:
+            captured_serve.update({"app": app, "host": host, "port": port, "log_level": log_level})
+
+        monkeypatch.setattr("uvicorn.run", _fake_uvicorn_run)
+        serve_main(["--offline", "--host", "127.0.0.1", "--port", "9099"])
+        assert captured_serve["host"] == "127.0.0.1"
+        assert captured_serve["port"] == 9099
+        route_paths = {getattr(r, "path", "") for r in captured_serve["app"].routes}
+        assert "/api/v1/incidents/stream" in route_paths
+
         eval_main([])
         stub_out = capfd.readouterr().out
         assert "OpsPilot" in stub_out

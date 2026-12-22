@@ -108,8 +108,8 @@ class OpsPilotRuntime:
     """OpsPilot 统一异步运行时托管资源集合。"""
 
     settings: Settings
-    checkpointer: BaseCheckpointSaver[Any]
-    store: BaseStore
+    checkpointer: BaseCheckpointSaver[Any] | None
+    store: BaseStore | None
     cache_backend: AsyncCacheBackend
     knowledge_base: MilvusVectorKnowledgeBase
     reranker: BaseDocumentCompressor
@@ -168,6 +168,7 @@ async def open_opspilot_runtime(
     reset_ops_db: bool = False,
     drop_old_kb: bool = False,
     index_knowledge: bool = True,
+    manage_persistence: bool = True,
 ) -> AsyncIterator[OpsPilotRuntime]:
     """一键自举并闭环托管 OpsPilot 全套存储、向量知识库与双传输 FastMCP 工具。"""
     cfg = settings or get_settings()
@@ -180,15 +181,23 @@ async def open_opspilot_runtime(
     )
 
     async with AsyncExitStack() as stack:
-        checkpointer = await stack.enter_async_context(
-            open_async_checkpointer(settings=cfg, db_path=checkpoint_db_path)
-        )
-        store = await stack.enter_async_context(
-            open_async_store(
-                settings=cfg,
-                db_path=store_db_path,
-                embeddings=active_embeddings,
+        checkpointer = (
+            await stack.enter_async_context(
+                open_async_checkpointer(settings=cfg, db_path=checkpoint_db_path)
             )
+            if manage_persistence
+            else None
+        )
+        store = (
+            await stack.enter_async_context(
+                open_async_store(
+                    settings=cfg,
+                    db_path=store_db_path,
+                    embeddings=active_embeddings,
+                )
+            )
+            if manage_persistence
+            else None
         )
         cache_backend = await stack.enter_async_context(open_async_cache_backend(settings=cfg))
         milvus_client = await stack.enter_async_context(

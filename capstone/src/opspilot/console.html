@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark">
+<script>
+try {
+  const saved = localStorage.getItem("opspilot-color-scheme")
+    ?? localStorage.getItem("vitepress-theme-appearance");
+  if (saved === "light" || saved === "dark") {
+    document.querySelector('meta[name="color-scheme"]').content = saved;
+  }
+} catch (_err) {}
+</script>
+<title>OpsPilot · 企业级研发故障应急与变更审批控制台</title>
+<style>
+  :root {
+    --bg-light: #f4f7fb;
+    --bg-dark: #0f131d;
+    --surface-light: #ffffff;
+    --surface-dark: #161c2a;
+    --surface-alt-light: #eef3f9;
+    --surface-alt-dark: #1e2638;
+    --border-light: #d5deea;
+    --border-dark: #2c374f;
+    --text-light: #162033;
+    --text-dark: #e6edf7;
+    --muted-light: #52617a;
+    --muted-dark: #94a3bd;
+    --brand-light: #2563eb;
+    --brand-dark: #60a5fa;
+    --brand-text-light: #ffffff;
+    --brand-text-dark: #0b1220;
+    --brand-bg-light: rgba(37, 99, 235, 0.1);
+    --brand-bg-dark: rgba(96, 165, 250, 0.16);
+    --ok-light: #15803d;
+    --ok-dark: #4ade80;
+    --ok-bg-light: rgba(21, 128, 61, 0.1);
+    --ok-bg-dark: rgba(74, 222, 128, 0.14);
+    --warn-light: #b45309;
+    --warn-dark: #fbbf24;
+    --warn-bg-light: rgba(180, 83, 9, 0.12);
+    --warn-bg-dark: rgba(251, 191, 36, 0.15);
+    --err-light: #b91c1c;
+    --err-dark: #f87171;
+    --err-bg-light: rgba(185, 28, 28, 0.1);
+    --err-bg-dark: rgba(248, 113, 113, 0.14);
+
+    --bg: var(--bg-light);
+    --surface: var(--surface-light);
+    --surface-alt: var(--surface-alt-light);
+    --border: var(--border-light);
+    --text: var(--text-light);
+    --muted: var(--muted-light);
+    --brand: var(--brand-light);
+    --brand-text: var(--brand-text-light);
+    --brand-bg: var(--brand-bg-light);
+    --ok: var(--ok-light);
+    --ok-bg: var(--ok-bg-light);
+    --warn: var(--warn-light);
+    --warn-bg: var(--warn-bg-light);
+    --err: var(--err-light);
+    --err-bg: var(--err-bg-light);
+
+    @media (prefers-color-scheme: dark) {
+      --bg: var(--bg-dark);
+      --surface: var(--surface-dark);
+      --surface-alt: var(--surface-alt-dark);
+      --border: var(--border-dark);
+      --text: var(--text-dark);
+      --muted: var(--muted-dark);
+      --brand: var(--brand-dark);
+      --brand-text: var(--brand-text-dark);
+      --brand-bg: var(--brand-bg-dark);
+      --ok: var(--ok-dark);
+      --ok-bg: var(--ok-bg-dark);
+      --warn: var(--warn-dark);
+      --warn-bg: var(--warn-bg-dark);
+      --err: var(--err-dark);
+      --err-bg: var(--err-bg-dark);
+    }
+
+    @supports (color: light-dark(white, black)) {
+      --bg: light-dark(var(--bg-light), var(--bg-dark));
+      --surface: light-dark(var(--surface-light), var(--surface-dark));
+      --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+      --border: light-dark(var(--border-light), var(--border-dark));
+      --text: light-dark(var(--text-light), var(--text-dark));
+      --muted: light-dark(var(--muted-light), var(--muted-dark));
+      --brand: light-dark(var(--brand-light), var(--brand-dark));
+      --brand-text: light-dark(var(--brand-text-light), var(--brand-text-dark));
+      --brand-bg: light-dark(var(--brand-bg-light), var(--brand-bg-dark));
+      --ok: light-dark(var(--ok-light), var(--ok-dark));
+      --ok-bg: light-dark(var(--ok-bg-light), var(--ok-bg-dark));
+      --warn: light-dark(var(--warn-light), var(--warn-dark));
+      --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+      --err: light-dark(var(--err-light), var(--err-dark));
+      --err-bg: light-dark(var(--err-bg-light), var(--err-bg-dark));
+    }
+
+    color-scheme: light dark;
+    accent-color: var(--brand);
+    scrollbar-color: var(--border) var(--bg);
+
+    &:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+    &:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+    font-size: 14px;
+  }
+  code, pre, .mono {
+    font-family: "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .shell {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 18px 20px 28px;
+  }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 12px; }
+  .brand-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--brand-bg);
+    color: var(--brand);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .brand-title { margin: 0; font-size: 17px; font-weight: 700; }
+  .brand-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--surface-alt);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .pill.brand { background: var(--brand-bg); color: var(--brand); border-color: transparent; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+  .pill.err { background: var(--err-bg); color: var(--err); border-color: transparent; }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text);
+    padding: 7px 12px;
+    font-weight: 600;
+  }
+  button:hover:not(:disabled) { border-color: var(--brand); }
+  button:disabled { opacity: 0.55; cursor: not-allowed; }
+  button.primary {
+    background: var(--brand);
+    color: var(--brand-text);
+    border-color: var(--brand);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-title { margin: 0; font-size: 15px; font-weight: 700; }
+
+  .scenarios {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .scenario-btn {
+    text-align: left;
+    padding: 11px 13px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .scenario-btn .sc-title { font-size: 13px; font-weight: 700; color: var(--text); }
+  .scenario-btn .sc-desc { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .scenario-btn.active { border-color: var(--brand); background: var(--brand-bg); }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 160px 100px 1fr 190px;
+    gap: 10px;
+    align-items: end;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  input, select, textarea {
+    font: inherit;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    width: 100%;
+  }
+  textarea { resize: vertical; min-height: 60px; }
+  :is(input, select, textarea):user-invalid {
+    border-color: var(--err);
+    background: var(--err-bg);
+  }
+  :is(input, select, textarea):user-valid {
+    border-color: var(--ok);
+  }
+  .error-msg {
+    display: none;
+    color: var(--err);
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  :is(input, select, textarea):user-invalid + .error-msg { display: block; }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .restore-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .restore-bar input { width: 220px; }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .progress-wrap {
+    background: var(--surface-alt);
+    border-radius: 999px;
+    height: 9px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin: 8px 0 12px;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--brand);
+    transition: width 180ms ease;
+  }
+
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .mini-card {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
+  .mini-card h4 { margin: 0 0 6px; font-size: 12.5px; color: var(--brand); }
+  .kv-line { margin: 2px 0; color: var(--text); word-break: break-word; }
+
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+  .timeline li {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .ev-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: var(--brand-bg);
+    color: var(--brand);
+    white-space: nowrap;
+  }
+  .ev-tag.interrupt { background: var(--warn-bg); color: var(--warn); }
+  .ev-tag.done { background: var(--ok-bg); color: var(--ok); }
+  .ev-tag.error { background: var(--err-bg); color: var(--err); }
+
+  .approval-box {
+    border: 1px solid var(--warn);
+    background: var(--surface-alt);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .approval-plan {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 10px 0 12px;
+    font-size: 12.5px;
+  }
+  .action-radios {
+    display: flex;
+    gap: 10px;
+    margin: 8px 0 10px;
+    flex-wrap: wrap;
+  }
+  .action-radios label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12.5px;
+  }
+  .action-radios input { width: auto; }
+  .param-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .alert-banner {
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin: 8px 0;
+    font-size: 12.5px;
+    background: var(--err-bg);
+    color: var(--err);
+    border: 1px solid var(--err);
+  }
+  .report-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 12.5px;
+  }
+  .report-box ul { margin: 6px 0 0; padding-left: 18px; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 960px) {
+    .scenarios, .form-row, .workspace, .evidence-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-dot" aria-hidden="true">OP</div>
+      <div>
+        <h1 class="brand-title">OpsPilot · 故障应急与变更审批控制台</h1>
+        <p class="brand-sub">LangGraph 两段式原生 SSE · 三态强校验 HITL · 双重幂等复验 · 防污染长期记忆</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="mode-badge" class="pill brand">初始化中</span>
+      <span id="ready-badge" class="pill">探活 /readyz ...</span>
+      <button id="theme-toggle" type="button" aria-label="切换浅色或深色主题">切换主题</button>
+    </div>
+  </header>
+
+  <section class="card" aria-labelledby="trigger-heading">
+    <div class="card-head">
+      <h2 id="trigger-heading" class="card-title">1. 一键剧本启动与告警受理</h2>
+      <div class="restore-bar">
+        <input id="restore-thread-input" type="text" placeholder="输入 thread_id 恢复挂起线程" aria-label="恢复线程 ID" />
+        <button id="restore-btn" type="button">刷新恢复快照</button>
+      </div>
+    </div>
+
+    <div id="scenario-list" class="scenarios" role="group" aria-label="内置故障演练剧本"></div>
+
+    <form id="incident-form" novalidate>
+      <div class="form-row">
+        <div class="field">
+          <label for="service-select">目标微服务</label>
+          <select id="service-select" name="service" required>
+            <option value="payment-gateway">payment-gateway</option>
+            <option value="order-dispatch">order-dispatch</option>
+            <option value="inventory-service">inventory-service</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="severity-select">告警级别</label>
+          <select id="severity-select" name="severity" required>
+            <option value="P0">P0</option>
+            <option value="P1" selected>P1</option>
+            <option value="P2">P2</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="summary-input">告警摘要（必填）</label>
+          <input id="summary-input" name="alert_summary" type="text" required minlength="4" maxlength="600"
+                 data-error="summary-error" placeholder="例如：payment-gateway 发布 v2.18.4 后报 ERR_PG_POOL_EXHAUSTED" />
+          <span id="summary-error" class="error-msg">请填写 4–600 字告警摘要。</span>
+        </div>
+        <div class="field">
+          <label for="apikey-input">租户 X-API-Key</label>
+          <input id="apikey-input" name="api_key" type="text" autocomplete="off" placeholder="opspilot-demo-key" />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <div class="meta-strip">
+          <span>当前线程：<code id="active-thread" class="mono">（未启动）</code></span>
+          <span>最近 Request-ID：<code id="active-req-id" class="mono">-</code></span>
+        </div>
+        <div>
+          <button id="start-btn" class="primary" type="submit">发起两段式 SSE 应急排查</button>
+        </div>
+      </div>
+      <div id="global-error" class="alert-banner hidden" role="alert"></div>
+    </form>
+  </section>
+
+  <main class="workspace">
+    <section class="card" aria-labelledby="stream-heading">
+      <div class="card-head">
+        <h2 id="stream-heading" class="card-title">2. 实时多节点 SSE 流式时间线</h2>
+        <span id="status-pill" class="pill">idle</span>
+      </div>
+      <div class="progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-role">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+      <div class="evidence-grid">
+        <div class="mini-card">
+          <h4>遥测调查子图（telemetry-mcp）</h4>
+          <div id="telemetry-box" class="kv-line">尚未采集遥测快照。</div>
+        </div>
+        <div class="mini-card">
+          <h4>处置手册子图（Milvus + 精排）</h4>
+          <div id="runbook-box" class="kv-line">尚未完成 Runbook 相关性校验。</div>
+        </div>
+      </div>
+      <ul id="timeline-list" class="timeline" aria-label="SSE 事件流"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="decision-heading">
+      <div class="card-head">
+        <h2 id="decision-heading" class="card-title">3. 三态人工审批门控与终态复盘</h2>
+        <span id="replan-pill" class="pill">replan 0/2</span>
+      </div>
+
+      <div id="empty-right" class="mini-card">
+        选择左侧任一预设剧本发起排查；当主图抵达 <code class="mono">approval_gate</code> 中断时，首段 SSE 将优雅收束并在此展开受控审批表单。
+      </div>
+
+      <div id="approval-panel" class="approval-box hidden">
+        <div class="card-head" style="margin-bottom: 6px;">
+          <strong>人工介入审批门控（首段 SSE 已收束，等待续流）</strong>
+          <span id="plan-risk-pill" class="pill warn">risk</span>
+        </div>
+        <div id="approval-plan-summary" class="approval-plan"></div>
+
+        <form id="approval-form" novalidate>
+          <div class="action-radios" role="radiogroup" aria-label="审批动作">
+            <label><input type="radio" name="decision_action" value="approve" checked /> approve（批准）</label>
+            <label><input type="radio" name="decision_action" value="edit" /> edit（白名单修正）</label>
+            <label><input type="radio" name="decision_action" value="reject" /> reject（驳回重规划）</label>
+          </div>
+
+          <div id="edit-params-container" class="param-grid hidden"></div>
+
+          <div class="field" style="margin-bottom: 8px;">
+            <label for="reviewer-input">审批人标识</label>
+            <input id="reviewer-input" type="text" required minlength="1" value="sre-lead" data-error="reviewer-error" />
+            <span id="reviewer-error" class="error-msg">请填写审批人标识。</span>
+          </div>
+
+          <div class="field" style="margin-bottom: 10px;">
+            <label for="reason-input">审批说明或驳回理由（reject 必填）</label>
+            <textarea id="reason-input" data-error="reason-error" placeholder="批准可填写核验备注；驳回须说明收敛要求以驱动重规划"></textarea>
+            <span id="reason-error" class="error-msg">驳回方案时必须填写驳回理由。</span>
+          </div>
+
+          <div id="approval-error" class="alert-banner hidden" role="alert"></div>
+
+          <div style="display: flex; gap: 8px; justify-content: flex-end;">
+            <button id="resume-btn" class="primary" type="submit">提交审批并原线程 SSE 续流</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="report-panel" class="report-box hidden">
+        <div class="card-head" style="margin-bottom: 8px;">
+          <strong>执行回执与审计复盘报告</strong>
+          <span id="memory-pill" class="pill">记忆未写入</span>
+        </div>
+        <div id="receipt-summary" class="kv-line"></div>
+        <div id="postmortem-summary" class="kv-line" style="margin-top: 8px;"></div>
+        <ul id="lessons-list"></ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="a11y-announcer" aria-live="polite" class="visually-hidden"></div>
+
+<script type="module">
+const BOOT = __OPSPILOT_BOOT_CONFIG__;
+
+const metaScheme = document.querySelector('meta[name="color-scheme"]');
+const themeBtn = document.getElementById("theme-toggle");
+const modeBadge = document.getElementById("mode-badge");
+const readyBadge = document.getElementById("ready-badge");
+const scenarioList = document.getElementById("scenario-list");
+const incidentForm = document.getElementById("incident-form");
+const serviceSelect = document.getElementById("service-select");
+const severitySelect = document.getElementById("severity-select");
+const summaryInput = document.getElementById("summary-input");
+const apiKeyInput = document.getElementById("apikey-input");
+const startBtn = document.getElementById("start-btn");
+const restoreInput = document.getElementById("restore-thread-input");
+const restoreBtn = document.getElementById("restore-btn");
+const activeThreadEl = document.getElementById("active-thread");
+const activeReqIdEl = document.getElementById("active-req-id");
+const globalErrorEl = document.getElementById("global-error");
+const statusPill = document.getElementById("status-pill");
+const replanPill = document.getElementById("replan-pill");
+const progressBar = document.getElementById("progress-bar");
+const progressRole = document.getElementById("progress-role");
+const telemetryBox = document.getElementById("telemetry-box");
+const runbookBox = document.getElementById("runbook-box");
+const timelineList = document.getElementById("timeline-list");
+const emptyRight = document.getElementById("empty-right");
+const approvalPanel = document.getElementById("approval-panel");
+const planRiskPill = document.getElementById("plan-risk-pill");
+const approvalPlanSummary = document.getElementById("approval-plan-summary");
+const approvalForm = document.getElementById("approval-form");
+const editParamsContainer = document.getElementById("edit-params-container");
+const reviewerInput = document.getElementById("reviewer-input");
+const reasonInput = document.getElementById("reason-input");
+const approvalErrorEl = document.getElementById("approval-error");
+const resumeBtn = document.getElementById("resume-btn");
+const reportPanel = document.getElementById("report-panel");
+const memoryPill = document.getElementById("memory-pill");
+const receiptSummary = document.getElementById("receipt-summary");
+const postmortemSummary = document.getElementById("postmortem-summary");
+const lessonsList = document.getElementById("lessons-list");
+const announcer = document.getElementById("a11y-announcer");
+
+let currentThreadId = "";
+let selectedIncidentId = null;
+
+modeBadge.textContent = BOOT.modeLabel;
+apiKeyInput.value = BOOT.defaultApiKey || "";
+
+// 1. 遵循 Modern Web Guidance dark-mode-toggle：系统默认 + 对立覆写两态切换与跨标签同步
+const systemDark = () => window.matchMedia("(prefers-color-scheme: dark)").matches;
+const currentRenderedScheme = () => {
+  const c = metaScheme.content;
+  if (c === "light" || c === "dark") return c;
+  return systemDark() ? "dark" : "light";
+};
+const syncThemeButtonLabel = () => {
+  const rendered = currentRenderedScheme();
+  themeBtn.textContent = rendered === "dark" ? "切换浅色模式" : "切换深色模式";
+};
+const applyStoredScheme = (val) => {
+  metaScheme.content = val === "light" || val === "dark" ? val : "light dark";
+  syncThemeButtonLabel();
+};
+themeBtn.addEventListener("click", () => {
+  const target = currentRenderedScheme() === "dark" ? "light" : "dark";
+  const sys = systemDark() ? "dark" : "light";
+  try {
+    if (target === sys) {
+      localStorage.removeItem("opspilot-color-scheme");
+      applyStoredScheme(null);
+    } else {
+      localStorage.setItem("opspilot-color-scheme", target);
+      applyStoredScheme(target);
+    }
+  } catch (_err) {
+    applyStoredScheme(target);
+  }
+});
+window.addEventListener("storage", (e) => {
+  if (e.key === "opspilot-color-scheme") applyStoredScheme(e.newValue);
+});
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncThemeButtonLabel);
+syncThemeButtonLabel();
+
+// 2. 无障碍表单校验联动（:user-invalid <-> aria-invalid + aria-describedby）
+const linkError = (el, shown) => {
+  const errId = el.dataset.error;
+  if (!errId) return;
+  const ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter((i) => i && i !== errId);
+  if (shown) ids.push(errId);
+  if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+  else el.removeAttribute("aria-describedby");
+};
+const syncAria = (el) => {
+  if (!el?.matches?.("input, select, textarea")) return;
+  const invalid = el.matches(":user-invalid");
+  el.setAttribute("aria-invalid", invalid ? "true" : "false");
+  linkError(el, invalid);
+};
+document.querySelectorAll("input, select, textarea").forEach(syncAria);
+document.addEventListener("blur", (e) => syncAria(e.target), true);
+document.addEventListener("input", (e) => syncAria(e.target));
+document.addEventListener("invalid", (e) => syncAria(e.target), true);
+
+function announce(msg) {
+  announcer.textContent = "";
+  setTimeout(() => { announcer.textContent = msg; }, 50);
+}
+
+function setBanner(el, message) {
+  if (!message) {
+    el.classList.add("hidden");
+    el.textContent = "";
+  } else {
+    el.classList.remove("hidden");
+    el.textContent = message;
+  }
+}
+
+function setStatus(status) {
+  statusPill.textContent = status;
+  statusPill.className = "pill";
+  if (status === "resolved") statusPill.classList.add("ok");
+  else if (status === "awaiting_approval" || status === "escalated") statusPill.classList.add("warn");
+  else if (status === "aborted" || status === "error") statusPill.classList.add("err");
+  else if (status === "streaming") statusPill.classList.add("brand");
+}
+
+function setProgress(pct) {
+  const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+  progressBar.style.width = `${clamped}%`;
+  progressRole.setAttribute("aria-valuenow", String(clamped));
+}
+
+function appendTimeline(eventName, detailText) {
+  const li = document.createElement("li");
+  const tag = document.createElement("span");
+  tag.className = "ev-tag";
+  if (eventName === "interrupt") tag.classList.add("interrupt");
+  else if (eventName === "done") tag.classList.add("done");
+  else if (eventName === "error") tag.classList.add("error");
+  tag.textContent = eventName;
+  const text = document.createElement("span");
+  text.textContent = detailText;
+  li.append(tag, text);
+  timelineList.append(li);
+  timelineList.scrollTop = timelineList.scrollHeight;
+}
+
+function renderTelemetry(tele) {
+  telemetryBox.textContent = "";
+  if (!tele) {
+    telemetryBox.textContent = "尚未采集遥测快照。";
+    return;
+  }
+  const lines = [
+    `健康态：${tele.health_status} | 版本：${tele.active_version}`,
+    `P99：${tele.p99_latency_ms}ms | 错误率：${tele.error_rate_pct}%`,
+    `摘要：${tele.summary}`,
+  ];
+  for (const line of lines) {
+    const div = document.createElement("div");
+    div.className = "kv-line";
+    div.textContent = line;
+    telemetryBox.append(div);
+  }
+}
+
+function renderRunbook(rb) {
+  runbookBox.textContent = "";
+  if (!rb) {
+    runbookBox.textContent = "尚未完成 Runbook 相关性校验。";
+    return;
+  }
+  const refs = (rb.citations || []).map((c) => `${c.doc_id}#${c.section}`).join(", ") || "无权威引用";
+  const lines = [
+    `grounded=${rb.grounded} | confidence=${Number(rb.confidence || 0).toFixed(2)}`,
+    `推荐动作：${rb.recommended_action || "只读升级"} | 引用：${refs}`,
+    `摘要：${rb.summary}`,
+  ];
+  for (const line of lines) {
+    const div = document.createElement("div");
+    div.className = "kv-line";
+    div.textContent = line;
+    runbookBox.append(div);
+  }
+}
+
+const PARAM_SPECS = {
+  target_version: { label: "target_version（如 v2.18.3）", type: "text" },
+  replicas: { label: "replicas（1–20）", type: "number", min: 1, max: 20 },
+  canary_percent: { label: "canary_percent（0–100）", type: "number", min: 0, max: 100 },
+  pool_size: { label: "pool_size（10–500）", type: "number", min: 10, max: 500 },
+  rate_limit_rps: { label: "rate_limit_rps（100–10000）", type: "number", min: 100, max: 10000 },
+};
+
+function renderApprovalPanel(pending) {
+  if (!pending) {
+    approvalPanel.classList.add("hidden");
+    return;
+  }
+  emptyRight.classList.add("hidden");
+  reportPanel.classList.add("hidden");
+  approvalPanel.classList.remove("hidden");
+  setBanner(approvalErrorEl, "");
+
+  const plan = pending.plan || pending;
+  replanPill.textContent = `replan ${pending.replan_count ?? 0}/${pending.max_replan ?? 2}`;
+  planRiskPill.textContent = `风险：${plan.risk_level || "medium"}`;
+
+  approvalPlanSummary.textContent = "";
+  const lines = [
+    `幂等键：${plan.idempotency_key}（v${plan.plan_version}） | 目标服务：${plan.service}`,
+    `受控动作：${plan.action} | 候选参数：${JSON.stringify(plan.params || {})}`,
+    `规划依据：${plan.rationale || ""}`,
+  ];
+  for (const line of lines) {
+    const div = document.createElement("div");
+    div.className = "kv-line";
+    div.textContent = line;
+    approvalPlanSummary.append(div);
+  }
+
+  editParamsContainer.textContent = "";
+  const editableKeys = pending.editable_param_keys || [];
+  for (const key of editableKeys) {
+    const spec = PARAM_SPECS[key] || { label: key, type: "text" };
+    const wrap = document.createElement("div");
+    wrap.className = "field";
+    const lbl = document.createElement("label");
+    lbl.htmlFor = `edit-param-${key}`;
+    lbl.textContent = spec.label;
+    const inp = document.createElement("input");
+    inp.id = `edit-param-${key}`;
+    inp.dataset.paramKey = key;
+    inp.type = spec.type;
+    if (spec.min !== undefined) inp.min = String(spec.min);
+    if (spec.max !== undefined) inp.max = String(spec.max);
+    const initialVal = plan.params ? plan.params[key] : "";
+    if (initialVal !== undefined && initialVal !== null) inp.value = String(initialVal);
+    wrap.append(lbl, inp);
+    editParamsContainer.append(wrap);
+  }
+  syncDecisionModeUI();
+}
+
+function syncDecisionModeUI() {
+  const chosen = approvalForm.querySelector('input[name="decision_action"]:checked')?.value || "approve";
+  editParamsContainer.classList.toggle("hidden", chosen !== "edit");
+  reasonInput.required = chosen === "reject";
+  syncAria(reasonInput);
+}
+approvalForm.addEventListener("change", (e) => {
+  if (e.target.name === "decision_action") syncDecisionModeUI();
+});
+
+function renderReportPanel(receipt, postmortem) {
+  if (!postmortem) {
+    reportPanel.classList.add("hidden");
+    return;
+  }
+  emptyRight.classList.add("hidden");
+  approvalPanel.classList.add("hidden");
+  reportPanel.classList.remove("hidden");
+
+  memoryPill.className = postmortem.memory_written ? "pill ok" : "pill warn";
+  memoryPill.textContent = postmortem.memory_written
+    ? `长期记忆已写入：${(postmortem.memory_namespace || []).join("/")}`
+    : "长期记忆门控：未写入";
+
+  if (receipt) {
+    const hv = receipt.health_verification || {};
+    receiptSummary.textContent =
+      `执行回执：${receipt.idempotency_key} | 动作=${receipt.action} ` +
+      `参数=${JSON.stringify(receipt.applied_params || {})} | 真实执行次数=${receipt.execution_count} ` +
+      `(deduplicated=${receipt.deduplicated}) | 健康翻转：${hv.before_status} -> ${hv.after_status} ` +
+      `(P99=${hv.p99_latency_ms}ms, ver=${hv.active_version})`;
+  } else {
+    receiptSummary.textContent = "执行回执：未触发生产变更副作用（已按熔断或只读升级红线跳过 change_executor）。";
+  }
+
+  postmortemSummary.textContent = `终态=${postmortem.status} | 根因复盘：${postmortem.root_cause}`;
+  lessonsList.textContent = "";
+  for (const item of postmortem.lessons_learned || []) {
+    const li = document.createElement("li");
+    li.textContent = item;
+    lessonsList.append(li);
+  }
+}
+
+function setActiveThread(tid) {
+  currentThreadId = tid || "";
+  activeThreadEl.textContent = currentThreadId || "（未启动）";
+  restoreInput.value = currentThreadId;
+  if (currentThreadId) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("thread_id", currentThreadId);
+    window.history.replaceState({}, "", url.toString());
+  }
+}
+
+function buildAuthHeaders() {
+  const headers = { "Content-Type": "application/json" };
+  const key = apiKeyInput.value.trim();
+  if (key) headers["X-API-Key"] = key;
+  return headers;
+}
+
+async function consumeSsePost(url, payload, onEvent) {
+  const resp = await fetch(url, {
+    method: "POST",
+    headers: buildAuthHeaders(),
+    body: JSON.stringify(payload),
+  });
+  const reqId = resp.headers.get("X-Request-ID");
+  if (reqId) activeReqIdEl.textContent = reqId;
+  if (!resp.ok) {
+    let detail = `HTTP ${resp.status}`;
+    try {
+      const errJson = await resp.json();
+      detail = errJson.detail || detail;
+    } catch (_err) {}
+    const err = new Error(detail);
+    err.status = resp.status;
+    throw err;
+  }
+  const reader = resp.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  let buffer = "";
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    buffer = buffer.replace(/\r\n/g, "\n");
+    let sep;
+    while ((sep = buffer.indexOf("\n\n")) !== -1) {
+      const rawFrame = buffer.slice(0, sep);
+      buffer = buffer.slice(sep + 2);
+      let evName = "message";
+      const dataLines = [];
+      for (const line of rawFrame.split("\n")) {
+        if (line.startsWith(":")) continue;
+        if (line.startsWith("event:")) evName = line.slice(6).trim();
+        else if (line.startsWith("data:")) dataLines.push(line.slice(5).trimStart());
+      }
+      if (!dataLines.length) continue;
+      let parsed = dataLines.join("\n");
+      try { parsed = JSON.parse(parsed); } catch (_err) {}
+      onEvent(evName, parsed);
+    }
+  }
+}
+
+function handleStreamEvent(evName, data) {
+  if (evName === "meta") {
+    if (data.thread_id) setActiveThread(data.thread_id);
+    if (data.request_id) activeReqIdEl.textContent = data.request_id;
+    appendTimeline("meta", `连接已建立：thread=${data.thread_id}（phase=${data.phase}）`);
+    return;
+  }
+  if (evName === "progress") {
+    setProgress(data.percent);
+    appendTimeline("progress", `[${data.percent ?? 0}%] ${data.stage}: ${data.detail || ""}`);
+    return;
+  }
+  if (evName === "node_update") {
+    if (data.telemetry) renderTelemetry(data.telemetry);
+    if (data.runbook) renderRunbook(data.runbook);
+    appendTimeline("node_update", `节点 ${data.node} 完成公开投影更新`);
+    return;
+  }
+  if (evName === "interrupt") {
+    setProgress(75);
+    setStatus("awaiting_approval");
+    setActiveThread(data.thread_id);
+    renderApprovalPanel(data);
+    appendTimeline(
+      "interrupt",
+      `命中审批门控 ${data.plan?.idempotency_key}（首段 SSE 优雅收束，等待人工决策）`
+    );
+    announce("应急方案已停靠审批门控，请核验后提交决策。");
+    return;
+  }
+  if (evName === "done") {
+    setProgress(100);
+    setStatus(data.status || "resolved");
+    replanPill.textContent = `replan ${data.replan_count ?? 0}/2`;
+    renderReportPanel(data.execution_receipt, data.postmortem);
+    appendTimeline("done", `全链路收口：status=${data.status}（耗时 ${data.latency_ms ?? 0}ms）`);
+    announce(`应急流程已完成，终态为 ${data.status}。`);
+    return;
+  }
+  if (evName === "error") {
+    setStatus("error");
+    appendTimeline("error", `${data.code || "error"}: ${data.message || "流式处理异常"}`);
+    setBanner(globalErrorEl, data.message || "流式处理异常");
+  }
+}
+
+async function restoreThreadSnapshot(threadId) {
+  const tid = (threadId || "").trim();
+  if (!tid) return;
+  setBanner(globalErrorEl, "");
+  setBanner(approvalErrorEl, "");
+  try {
+    const resp = await fetch(`/api/v1/incidents/${encodeURIComponent(tid)}`, {
+      headers: buildAuthHeaders(),
+    });
+    const reqId = resp.headers.get("X-Request-ID");
+    if (reqId) activeReqIdEl.textContent = reqId;
+    if (!resp.ok) {
+      const body = await resp.json().catch(() => ({}));
+      throw new Error(body.detail || `恢复失败（HTTP ${resp.status}）`);
+    }
+    const snap = await resp.json();
+    setActiveThread(snap.thread_id);
+    if (snap.alert) {
+      serviceSelect.value = snap.alert.service;
+      severitySelect.value = snap.alert.severity;
+      summaryInput.value = snap.alert.alert_summary;
+    }
+    replanPill.textContent = `replan ${snap.replan_count ?? 0}/${snap.max_replan ?? 2}`;
+    renderTelemetry(snap.telemetry);
+    renderRunbook(snap.runbook);
+    timelineList.textContent = "";
+    for (const line of snap.trace_log || []) {
+      appendTimeline("snapshot", line);
+    }
+    setStatus(snap.state);
+    if (snap.state === "awaiting_approval" && snap.pending_interrupt) {
+      setProgress(75);
+      renderApprovalPanel(snap.pending_interrupt);
+    } else if (snap.postmortem) {
+      setProgress(100);
+      renderReportPanel(snap.execution_receipt, snap.postmortem);
+    }
+    announce(`已无损恢复线程 ${snap.thread_id} 状态：${snap.state}`);
+  } catch (err) {
+    setBanner(globalErrorEl, err.message);
+  }
+}
+
+incidentForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  setBanner(globalErrorEl, "");
+  if (!incidentForm.checkValidity()) {
+    incidentForm.querySelectorAll("input, select, textarea").forEach(syncAria);
+    incidentForm.querySelector(":invalid")?.focus();
+    return;
+  }
+  timelineList.textContent = "";
+  renderTelemetry(null);
+  renderRunbook(null);
+  renderApprovalPanel(null);
+  renderReportPanel(null, null);
+  emptyRight.classList.remove("hidden");
+  setProgress(5);
+  setStatus("streaming");
+  startBtn.disabled = true;
+
+  try {
+    const body = {
+      service: serviceSelect.value,
+      severity: severitySelect.value,
+      alert_summary: summaryInput.value.trim(),
+    };
+    if (selectedIncidentId) body.incident_id = selectedIncidentId;
+    await consumeSsePost("/api/v1/incidents/stream", body, handleStreamEvent);
+  } catch (err) {
+    setStatus("error");
+    setBanner(globalErrorEl, err.message);
+  } finally {
+    startBtn.disabled = false;
+  }
+});
+
+approvalForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  setBanner(approvalErrorEl, "");
+  if (!currentThreadId) return;
+  const action = approvalForm.querySelector('input[name="decision_action"]:checked')?.value || "approve";
+  const body = {
+    action,
+    reviewer: reviewerInput.value.trim() || "sre-lead",
+    reason: reasonInput.value.trim(),
+  };
+  if (action === "edit") {
+    const edited = {};
+    for (const inp of editParamsContainer.querySelectorAll("input[data-param-key]")) {
+      const key = inp.dataset.paramKey;
+      const raw = inp.value.trim();
+      if (!raw) continue;
+      edited[key] = inp.type === "number" ? Number(raw) : raw;
+    }
+    body.edited_params = edited;
+  }
+  resumeBtn.disabled = true;
+  setStatus("streaming");
+  try {
+    await consumeSsePost(
+      `/api/v1/incidents/${encodeURIComponent(currentThreadId)}/resume`,
+      body,
+      handleStreamEvent
+    );
+  } catch (err) {
+    setStatus("awaiting_approval");
+    setBanner(approvalErrorEl, `校验拦截（检查点未受污染，可直接重填）：${err.message}`);
+  } finally {
+    resumeBtn.disabled = false;
+  }
+});
+
+restoreBtn.addEventListener("click", () => restoreThreadSnapshot(restoreInput.value));
+
+async function bootstrap() {
+  try {
+    const r = await fetch("/readyz");
+    const info = await r.json();
+    readyBadge.className = r.ok ? "pill ok" : "pill err";
+    readyBadge.textContent = r.ok
+      ? `ready · ${info.storage_backend} / ${info.cache_backend} / MCP(${info.mcp_tool_count})`
+      : `degraded · ${info.detail || r.status}`;
+  } catch (_err) {
+    readyBadge.className = "pill err";
+    readyBadge.textContent = "readyz 不可达";
+  }
+
+  try {
+    const resp = await fetch("/api/v1/scenarios");
+    const { scenarios } = await resp.json();
+    scenarioList.textContent = "";
+    scenarios.forEach((sc, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "scenario-btn" + (idx === 0 ? " active" : "");
+      btn.dataset.scenario = sc.scenario;
+      const t = document.createElement("span");
+      t.className = "sc-title";
+      t.textContent = sc.title;
+      const d = document.createElement("span");
+      d.className = "sc-desc";
+      d.textContent = sc.highlight;
+      btn.append(t, d);
+      btn.addEventListener("click", () => {
+        scenarioList.querySelectorAll(".scenario-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        serviceSelect.value = sc.service;
+        severitySelect.value = sc.severity;
+        summaryInput.value = sc.alert_summary;
+        selectedIncidentId = null;
+      });
+      scenarioList.append(btn);
+      if (idx === 0 && !summaryInput.value) {
+        serviceSelect.value = sc.service;
+        severitySelect.value = sc.severity;
+        summaryInput.value = sc.alert_summary;
+      }
+    });
+  } catch (_err) {}
+
+  const qsThread = new URLSearchParams(window.location.search).get("thread_id");
+  if (qsThread) {
+    await restoreThreadSnapshot(qsThread);
+  }
+}
+
+bootstrap();
+</script>
+</body>
+</html>

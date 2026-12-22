@@ -17,8 +17,9 @@
 from __future__ import annotations
 
 import inspect
-from collections.abc import Awaitable, Callable
-from contextlib import suppress
+import os
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager, suppress
 from typing import Any, Literal
 
 from langchain_core.language_models.chat_models import BaseChatModel
@@ -27,11 +28,19 @@ from langchain_core.prompt_values import ChatPromptValue
 from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
+from langgraph.store.base import BaseStore
 from langgraph.types import Command, Send, interrupt
 from pydantic import BaseModel, Field, model_validator
 
-from langchain_learning import Settings, get_chat_model, redact_text
-from opspilot.runtime import OpsPilotRuntime, extract_mcp_json_payload
+from langchain_learning import (
+    DeterministicEmbeddings,
+    LocalLexicalReranker,
+    Settings,
+    get_chat_model,
+    get_settings,
+    redact_text,
+)
+from opspilot.runtime import OpsPilotRuntime, extract_mcp_json_payload, open_opspilot_runtime
 from opspilot.schemas import (
     ACTION_ALLOWED_PARAM_KEYS,
     ApprovalDecision,
@@ -348,15 +357,20 @@ def build_opspilot_graph(
         max_rewrites=max_runbook_rewrites,
     )
 
-    async def triage_supervisor(state: OpsPilotState) -> dict[str, Any]:
+    async def triage_supervisor(
+        state: OpsPilotState,
+        *,
+        store: BaseStore | None = None,
+    ) -> dict[str, Any]:
         """主干节点 1：规范化告警、跨线程语义回忆历史成功复盘并产出分诊单。"""
         alert = IncidentAlert.model_validate(state["alert"])
         ns = postmortem_memory_namespace(alert.service)
         recalled_ids: list[str] = []
         recalled_snippets: list[str] = []
 
-        if runtime.store is not None:
-            hits = await runtime.store.asearch(ns, query=alert.alert_summary, limit=3)
+        active_store = store or runtime.store
+        if active_store is not None:
+            hits = await active_store.asearch(ns, query=alert.alert_summary, limit=3)
             for item in hits:
                 recalled_ids.append(str(item.key))
                 text = str(item.value.get("text", "")).strip()
@@ -835,7 +849,11 @@ def build_opspilot_graph(
     # endregion idempotent-executor
 
     # region postmortem-memory-gate
-    async def postmortem_writer(state: OpsPilotState) -> dict[str, Any]:
+    async def postmortem_writer(
+        state: OpsPilotState,
+        *,
+        store: BaseStore | None = None,
+    ) -> dict[str, Any]:
         """主干节点 5（统一审计留痕 + 防污染记忆门控）：仅 resolved + 健康复验通过回写 Store。"""
         alert = IncidentAlert.model_validate(state["alert"])
         telemetry = TelemetryFinding.model_validate(state["telemetry"])
@@ -873,12 +891,13 @@ def build_opspilot_graph(
 
         memory_written = False
         memory_ns_list: list[str] = []
+        active_store = store or runtime.store
         # 防污染记忆门控：严格限定仅当终态为 resolved 且健康复验通过时回写 Memory Store
         if (
             status == "resolved"
             and receipt is not None
             and receipt.health_verification.verified_healthy
-            and runtime.store is not None
+            and active_store is not None
         ):
             ns = postmortem_memory_namespace(alert.service)
             memory_text = redact_text(
@@ -888,7 +907,7 @@ def build_opspilot_graph(
                 f"{receipt.health_verification.after_status}",
                 settings=cfg,
             )
-            await runtime.store.aput(
+            await active_store.aput(
                 ns,
                 alert.incident_id,
                 {
@@ -1118,3 +1137,52 @@ async def run_incident_workflow(
         custom_events=custom_events,
         trace_log=list(values.get("trace_log") or []),
     )
+
+
+# region opspilot-langgraph-dev
+@asynccontextmanager
+async def make_langgraph_dev_graph() -> AsyncIterator[CompiledStateGraph[Any, Any, Any, Any]]:
+    """供 `capstone/langgraph.json` 与 `langgraph dev` 延迟装载的同源无参异步图工厂。
+
+    遵循 ADR-0005：
+    - `attach_persistence=False` 且 `manage_persistence=False`：不传入自定义 Checkpointer/Store，
+      完整交由 LangGraph Server（`langgraph-cli[inmem]`）托管持久化与 Studio 断点调试；
+    - 内部懒自举共享 WAL SQLite 运行态、双传输本地 FastMCP 与本地 Milvus 向量知识库，
+      退出时按异步上下文栈自动回收子进程与文件锁。
+    """
+    offline = os.getenv("OPSPILOT_STUDIO_OFFLINE", "").strip().lower() in ("1", "true", "yes")
+    cfg = get_settings()
+    if offline:
+        cfg = cfg.model_copy(update={"storage_backend_mode": "local", "langsmith_tracing": False})
+        from opspilot.scenarios import BUILTIN_SCENARIOS, build_offline_scenario_models
+
+        triage_m, tele_m, rb_m, plan_m = build_offline_scenario_models(
+            "standard-rollback",
+            BUILTIN_SCENARIOS["standard-rollback"],
+            planner_rounds=3,
+        )
+        embeddings = DeterministicEmbeddings(dimensions=64)
+        reranker = LocalLexicalReranker(top_n=3)
+    else:
+        triage_m = tele_m = rb_m = plan_m = None
+        embeddings = None
+        reranker = None
+
+    async with open_opspilot_runtime(
+        settings=cfg,
+        embeddings=embeddings,
+        reranker=reranker,
+        manage_persistence=False,
+    ) as runtime:
+        yield build_opspilot_graph(
+            runtime=runtime,
+            triage_model=triage_m,
+            telemetry_model=tele_m,
+            runbook_model=rb_m,
+            planner_model=plan_m,
+            attach_persistence=False,
+            enable_hitl=True,
+        )
+
+
+# endregion opspilot-langgraph-dev
