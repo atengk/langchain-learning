@@ -5,11 +5,28 @@ build-backend = "hatchling.build"
 [project]
 name = "opspilot-capstone"
 version = "0.1.0"
-description = "OpsPilot：企业级研发故障应急与变更审批多智能体综合实战（占位骨架）"
+description = "OpsPilot：企业级研发故障应急与变更审批多智能体综合实战平台"
 requires-python = ">=3.12,<3.15"
 dependencies = [
+  "agentevals>=0.0.9",
+  "fastapi>=0.160.0",
+  "fastmcp>=3.0.0",
+  "httpx>=0.28.0",
   "langchain-learning",
+  "langchain-text-splitters>=1.0.0",
+  "langgraph-cli[inmem]>=0.5.0",
+  "openevals>=0.2.0",
+  "pyyaml>=6.0.0",
+  "rich>=14.0.0",
+  "uvicorn>=0.50.0",
 ]
+
+[project.scripts]
+opspilot-cli = "opspilot.cli:main"
+opspilot-serve = "opspilot.cli:serve_main"
+opspilot-eval = "opspilot.cli:eval_main"
+opspilot-telemetry-mcp = "opspilot.telemetry_mcp:main"
+opspilot-changeops-mcp = "opspilot.changeops_mcp:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/opspilot"]

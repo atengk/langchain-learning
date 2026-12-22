@@ -2597,11 +2597,33 @@ name = "opspilot-capstone"
 version = "0.1.0"
 source = { editable = "capstone" }
 dependencies = [
+    { name = "agentevals" },
+    { name = "fastapi" },
+    { name = "fastmcp" },
+    { name = "httpx" },
     { name = "langchain-learning" },
+    { name = "langchain-text-splitters" },
+    { name = "langgraph-cli", extra = ["inmem"] },
+    { name = "openevals" },
+    { name = "pyyaml" },
+    { name = "rich" },
+    { name = "uvicorn" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "langchain-learning", editable = "packages/shared" }]
+requires-dist = [
+    { name = "agentevals", specifier = ">=0.0.9" },
+    { name = "fastapi", specifier = ">=0.160.0" },
+    { name = "fastmcp", specifier = ">=3.0.0" },
+    { name = "httpx", specifier = ">=0.28.0" },
+    { name = "langchain-learning", editable = "packages/shared" },
+    { name = "langchain-text-splitters", specifier = ">=1.0.0" },
+    { name = "langgraph-cli", extras = ["inmem"], specifier = ">=0.5.0" },
+    { name = "openevals", specifier = ">=0.2.0" },
+    { name = "pyyaml", specifier = ">=6.0.0" },
+    { name = "rich", specifier = ">=14.0.0" },
+    { name = "uvicorn", specifier = ">=0.50.0" },
+]
 
 [[package]]
 name = "ormsgpack"
