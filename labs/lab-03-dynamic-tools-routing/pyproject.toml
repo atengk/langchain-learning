@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling>=1.26.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lab-03-dynamic-tools-routing"
+version = "0.1.0"
+description = "Lab 03：基于 ToolSearchMiddleware、ModelRouterMiddleware 与三层 RBAC 权限隔离的百工具 Ops 智能路由 Agent"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "langchain-learning",
+  "numpy>=2.0.0",
+  "rich>=14.0.0",
+]
+
+[project.scripts]
+lab-03-ops-router = "lab_03_dynamic_tools_routing.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lab_03_dynamic_tools_routing"]
