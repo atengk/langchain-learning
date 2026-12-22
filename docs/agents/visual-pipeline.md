@@ -58,5 +58,5 @@ uv run --with rich --with playwright --with pillow python scripts/visual_pipelin
 
 - **CLI 视觉风格定标**：全仓统一采用**极简技术文档风（变体 B）**——扁平单行标题栏 + 右上角状态徽章（如 `Python 3.13 · Live` / `Offline Test`），紧贴 `#terminal-card` 无外留白截切以无缝融入 `<VpImage>` 边框；默认列宽 `96` 字符；内置 `@font-face size-adjust: 117.19%` 绑定 `Cascadia Mono` + `Microsoft YaHei` 实现中英 1:1 像素齐平，**禁用 `rich.export_svg()`**。
 - **真实模型与脱敏口径**：教学实跑截图默认运行真实模型（`live` 模式，仅单元测试章节展示离线结果）；渲染前自动经 `langchain_learning.redaction.redact_text` 屏蔽敏感值、认证 URI 与非回环 IP。
-- **Web / Trace 截图**：本地零登录 Trace 首选单进程 **Arize Phoenix（6006）**；批量页面双模截屏统一经 `visual_pipeline.py web`（内置 `vitepress-theme-appearance` 注入、`animations="disabled"` 与 Windows `taskkill /T /F` 清理），交互式排障辅以 `chrome-devtools-mcp`。
+- **Web / Trace 截图**：本地零登录 Trace 首选单进程 **Arize Phoenix（6006）**；批量页面双模截屏统一经 `visual_pipeline.py web`（内置 `vitepress-theme-appearance` 与 `arize-phoenix-theme` 双主题键注入、FastAPI Swagger UI 深色轻量适配、`--no-proxy` 代理绕过开关、`animations="disabled"` 与 Windows `taskkill /T /F` 清理），交互式排障辅以 `chrome-devtools-mcp`。
 - **视觉自检完成判据**：每次生成或更新配图后，必须通过图像读取工具实查生成的亮/暗双模成品，确认无乱码、无中文错位截断、无连线穿字与边框遮挡、无敏感信息泄露。

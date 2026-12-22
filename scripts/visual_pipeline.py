@@ -93,11 +93,70 @@ ZENITH_DARK = TerminalTheme(
 )
 
 
-def launch_browser(p: Playwright) -> Browser:
+# 面向 FastAPI Swagger UI (/docs) 的深色轻量适配样式（仅在页面存在 #swagger-ui 时注入）
+_SWAGGER_UI_DARK_CSS = """
+html, body {
+  background: #181820 !important;
+  color: #e2e8f0 !important;
+}
+.swagger-ui,
+.swagger-ui .info .title,
+.swagger-ui .info p,
+.swagger-ui .info li,
+.swagger-ui .opblock-tag,
+.swagger-ui .opblock .opblock-summary-path,
+.swagger-ui .opblock .opblock-summary-description,
+.swagger-ui .opblock-description-wrapper p,
+.swagger-ui .responses-inner h4,
+.swagger-ui .responses-inner h5,
+.swagger-ui table thead tr th,
+.swagger-ui table tbody tr td,
+.swagger-ui .parameter__name,
+.swagger-ui .parameter__type,
+.swagger-ui .model-title,
+.swagger-ui .model,
+.swagger-ui .prop-type,
+.swagger-ui label,
+.swagger-ui .btn {
+  color: #e2e8f0 !important;
+}
+.swagger-ui .scheme-container,
+.swagger-ui .opblock-section-header,
+.swagger-ui section.models,
+.swagger-ui section.models .model-container {
+  background: #22222e !important;
+  border-color: #334155 !important;
+  box-shadow: none !important;
+}
+.swagger-ui .opblock {
+  background: rgba(34, 34, 46, 0.85) !important;
+  border-color: #334155 !important;
+}
+.swagger-ui .opblock-body pre.microlight,
+.swagger-ui textarea,
+.swagger-ui input[type="text"],
+.swagger-ui select {
+  background: #0f172a !important;
+  color: #e2e8f0 !important;
+  border-color: #475569 !important;
+}
+.swagger-ui .topbar {
+  background: #111118 !important;
+}
+.swagger-ui svg.arrow,
+.swagger-ui .expand-operation svg,
+.swagger-ui .opblock-control-arrow svg {
+  fill: #cbd5e1 !important;
+}
+"""
+
+
+def launch_browser(p: Playwright, *, no_proxy: bool = False) -> Browser:
     """按零下载优先顺序启动本机可用 Chromium / Chrome / Edge 无头浏览器。
 
     Args:
         p: 已激活的 Playwright 实例。
+        no_proxy: 为 True 时附加 `--no-proxy-server`，绕过宿主机系统代理直连局域网或本机服务。
 
     Returns:
         已启动的无头浏览器句柄。
@@ -105,11 +164,12 @@ def launch_browser(p: Playwright) -> Browser:
     Raises:
         RuntimeError: 本机不存在任何受支持的 Chromium 内核浏览器时抛出。
     """
+    launch_args = ["--no-proxy-server"] if no_proxy else []
     for channel in (None, "chrome", "msedge"):
         try:
             if channel is None:
-                return p.chromium.launch(headless=True)
-            return p.chromium.launch(headless=True, channel=channel)
+                return p.chromium.launch(headless=True, args=launch_args)
+            return p.chromium.launch(headless=True, channel=channel, args=launch_args)
         except Exception:
             continue
     raise RuntimeError("未找到可用的 Chromium / Chrome / Edge 浏览器可执行文件。")
@@ -476,10 +536,11 @@ def _allocate_free_port() -> int:
 
 
 def _wait_for_http(url: str, timeout_s: float = 25.0) -> None:
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
         try:
-            with urllib.request.urlopen(url, timeout=2.0) as resp:
+            with opener.open(url, timeout=2.0) as resp:
                 if resp.status < 500:
                     return
         except Exception:
@@ -515,6 +576,7 @@ def capture_web_dual(
     viewport_height: int = 900,
     full_page: bool = False,
     timeout_ms: int = 20000,
+    no_proxy: bool = False,
 ) -> dict[str, int]:
     """全自动截取 Web / Trace / VitePress 页面的浅色与深色双模无损 WebP 图。
 
@@ -530,6 +592,7 @@ def capture_web_dual(
         viewport_height: 视口高度（CSS 像素）。
         full_page: 是否截取整页长图（超高页面自动降为 1x 防 Chromium 16384px 纹理折返）。
         timeout_ms: 页面与选择器等待超时时间（毫秒）。
+        no_proxy: 是否绕过宿主机系统代理直连目标页面（抓取局域网 Phoenix / 本机网关时建议开启）。
 
     Returns:
         包含浅色与深色成品字节大小的字典。
@@ -541,7 +604,7 @@ def capture_web_dual(
     target_url = url or ""
     sizes: dict[str, int] = {}
 
-    def _prepare_page(page, *, need_full_scroll: bool) -> None:
+    def _prepare_page(page, *, theme: Literal["light", "dark"], need_full_scroll: bool) -> None:
         page.goto(target_url, wait_until="networkidle", timeout=timeout_ms)
         page.evaluate("() => document.fonts.ready")
         if wait_selector:
@@ -550,6 +613,14 @@ def capture_web_dual(
                 state="visible",
                 timeout=timeout_ms,
             )
+        # 针对 FastAPI Swagger UI (/docs) 提供轻量深色适配（仅在命中 #swagger-ui 时注入）
+        if theme == "dark":
+            is_swagger = bool(
+                page.evaluate("() => Boolean(document.querySelector('#swagger-ui, .swagger-ui'))")
+            )
+            if is_swagger:
+                page.add_style_tag(content=_SWAGGER_UI_DARK_CSS)
+                page.wait_for_timeout(120)
         # 1. 等待全部 Mermaid / Markmap 异步图表完成渲染（拦截加载占位期误判）
         page.wait_for_function(
             """() => {
@@ -642,12 +713,15 @@ def capture_web_dual(
             _wait_for_http(target_url)
 
         with sync_playwright() as p:
-            browser = launch_browser(p)
+            browser = launch_browser(p, no_proxy=no_proxy)
             try:
                 for theme in ("light", "dark"):
                     dpr = 2
                     theme_script = (
+                        "try {"
                         f"window.localStorage.setItem('vitepress-theme-appearance', '{theme}');"
+                        f"window.localStorage.setItem('arize-phoenix-theme', '{theme}');"
+                        "} catch (_err) {}"
                     )
                     ctx = browser.new_context(
                         viewport={"width": viewport_width, "height": viewport_height},
@@ -657,7 +731,7 @@ def capture_web_dual(
                     try:
                         ctx.add_init_script(theme_script)
                         page = ctx.new_page()
-                        _prepare_page(page, need_full_scroll=full_page)
+                        _prepare_page(page, theme=theme, need_full_scroll=full_page)
                         scroll_h = int(page.evaluate("() => document.documentElement.scrollHeight"))
                         # Chromium 合成器单张纹理上限 16384px，超高整页截图自动切 1x 防画面折返
                         if full_page and scroll_h * dpr > 15000:
@@ -669,7 +743,7 @@ def capture_web_dual(
                             )
                             ctx.add_init_script(theme_script)
                             page = ctx.new_page()
-                            _prepare_page(page, need_full_scroll=True)
+                            _prepare_page(page, theme=theme, need_full_scroll=True)
                         png_bytes = page.screenshot(full_page=full_page, animations="disabled")
                     finally:
                         ctx.close()
@@ -738,6 +812,11 @@ def _build_parser() -> argparse.ArgumentParser:
     p_web.add_argument("--height", type=int, default=900, help="视口高度（默认 900）")
     p_web.add_argument("--full-page", action="store_true", help="是否截取整页长图")
     p_web.add_argument("--timeout-ms", type=int, default=20000, help="页面等待超时毫秒数")
+    p_web.add_argument(
+        "--no-proxy",
+        action="store_true",
+        help="启动无头浏览器时附加 --no-proxy-server，绕过宿主机系统代理以稳定抓取局域网或本机页面",
+    )
 
     return parser
 
@@ -811,6 +890,7 @@ def main(argv: list[str] | None = None) -> None:
             viewport_height=args.height,
             full_page=args.full_page,
             timeout_ms=args.timeout_ms,
+            no_proxy=args.no_proxy,
         )
 
     print(json.dumps({"command": args.command, "bytes": result}, ensure_ascii=False, indent=2))

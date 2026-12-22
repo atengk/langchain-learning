@@ -59,6 +59,41 @@ def test_default_settings_use_local_zero_barrier_fallbacks() -> None:
     assert summary["vector_store"].startswith("local-milvus-lite")
     assert summary["cache_backend"] == "local-memory"
     assert summary["langsmith_tracing"] == "disabled"
+    assert summary["phoenix_observability"] == "disabled"
+    assert summary["langfuse_observability"] == "disabled"
+
+
+def test_safe_summary_reports_redacted_observability_status_only() -> None:
+    """验证 lc-doctor 观测状态位仅输出 configured/disabled，绝不泄露端点或密钥明文。"""
+    configured = Settings(
+        _env_file=None,
+        PHOENIX_COLLECTOR_ENDPOINT="http://203.0.113.15:6006/v1/traces",
+        LANGFUSE_BASE_URL="http://203.0.113.15:3000",
+        LANGFUSE_PUBLIC_KEY="mock-lf-pub-key-1234",
+        LANGFUSE_SECRET_KEY="mock-lf-sec-key-5678",
+    )
+    summary = configured.safe_summary()
+    assert summary["phoenix_observability"] == "configured"
+    assert summary["langfuse_observability"] == "configured"
+    joined = " ".join(summary.values())
+    assert "203.0.113.15" not in joined
+    assert "mock-lf-pub-key-1234" not in joined
+    assert "mock-lf-sec-key-5678" not in joined
+
+    # 仅填写部分 Langfuse 参数或空白字符串时，状态位必须保持 disabled
+    partial = Settings(
+        _env_file=None,
+        PHOENIX_COLLECTOR_ENDPOINT="   ",
+        LANGFUSE_BASE_URL="http://127.0.0.1:3000",
+        LANGFUSE_PUBLIC_KEY="   ",
+        REDIS_URL="   ",
+        POSTGRES_URI="",
+    )
+    partial_summary = partial.safe_summary()
+    assert partial_summary["phoenix_observability"] == "disabled"
+    assert partial_summary["langfuse_observability"] == "disabled"
+    assert partial_summary["cache_backend"] == "local-memory"
+    assert partial_summary["checkpointer_store"].startswith("local-sqlite")
 
 
 def test_dashscope_key_enables_llm_and_rerank() -> None:

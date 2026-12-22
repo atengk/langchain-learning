@@ -159,9 +159,28 @@ class Settings(BaseSettings):
                     secrets.append(cleaned)
         return secrets
 
+    def has_phoenix_observability(self) -> bool:
+        """判断是否已配置非空 Arize Phoenix OTLP 采集端点。"""
+        return bool(self.phoenix_collector_endpoint and self.phoenix_collector_endpoint.strip())
+
+    def has_langfuse_observability(self) -> bool:
+        """判断是否已完整配置自托管 Langfuse 的地址与双密钥。"""
+        return (
+            bool(self.langfuse_base_url and self.langfuse_base_url.strip())
+            and self.langfuse_public_key is not None
+            and bool(self.langfuse_public_key.get_secret_value().strip())
+            and self.langfuse_secret_key is not None
+            and bool(self.langfuse_secret_key.get_secret_value().strip())
+        )
+
     def safe_summary(self) -> dict[str, str]:
         """输出严格脱敏的环境诊断摘要，严禁包含任何明文凭据或私有主机地址。"""
         use_external = self.storage_backend_mode == "auto"
+        has_postgres = self.postgres_uri is not None and bool(
+            self.postgres_uri.get_secret_value().strip()
+        )
+        has_milvus = bool(self.milvus_uri and self.milvus_uri.strip())
+        has_redis = self.redis_url is not None and bool(self.redis_url.get_secret_value().strip())
         return {
             "llm_vendor": self.resolve_vendor(),
             "llm_fast_model": self.llm_fast_model,
@@ -175,18 +194,22 @@ class Settings(BaseSettings):
             ),
             "checkpointer_store": (
                 "external-postgres"
-                if use_external and self.postgres_uri is not None
+                if use_external and has_postgres
                 else f"local-sqlite ({self.storage_local_dir.as_posix()})"
             ),
             "vector_store": (
                 "external-milvus"
-                if use_external and bool(self.milvus_uri and self.milvus_uri.strip())
+                if use_external and has_milvus
                 else f"local-milvus-lite ({self.storage_local_dir.as_posix()})"
             ),
-            "cache_backend": (
-                "external-redis" if use_external and self.redis_url is not None else "local-memory"
-            ),
+            "cache_backend": "external-redis" if use_external and has_redis else "local-memory",
             "langsmith_tracing": "enabled" if self.langsmith_tracing else "disabled",
+            "phoenix_observability": (
+                "configured" if self.has_phoenix_observability() else "disabled"
+            ),
+            "langfuse_observability": (
+                "configured" if self.has_langfuse_observability() else "disabled"
+            ),
         }
 
 
