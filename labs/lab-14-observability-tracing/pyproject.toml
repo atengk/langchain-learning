@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling>=1.26.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lab-14-observability-tracing"
+version = "0.1.0"
+description = "Lab 14：基于 Arize Phoenix（OpenInference）、Langfuse v5 跨中断单 Trace 串联与 OTel 内存断言的多步工具慢节点诊断"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "langchain-learning",
+  "rich>=14.0.0",
+]
+
+[project.scripts]
+lab-14-trace = "lab_14_observability_tracing.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lab_14_observability_tracing"]

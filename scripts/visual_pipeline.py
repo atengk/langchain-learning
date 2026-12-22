@@ -671,9 +671,9 @@ def capture_web_dual(
                 }""",
                 scroll_to,
             )
-        # 3. 确认当前待截取区域内所有可见图片完成解码
+        # 3. 确认当前待截取区域内可见图片解码完成（站内 VitePress 路由校验 naturalWidth > 0）
         page.wait_for_function(
-            """(checkAll) => {
+            """([checkAll, requireLoaded]) => {
                 const imgs = Array.from(document.querySelectorAll('img'));
                 const visible = imgs.filter(img => {
                     if (getComputedStyle(img).display === 'none') return false;
@@ -681,9 +681,11 @@ def capture_web_dual(
                     const r = img.getBoundingClientRect();
                     return r.top < window.innerHeight + 300 && r.bottom > -300;
                 });
-                return visible.every(img => img.complete && img.naturalWidth > 0);
+                return visible.every(
+                    img => img.complete && (!requireLoaded || img.naturalWidth > 0)
+                );
             }""",
-            arg=need_full_scroll,
+            arg=[need_full_scroll, bool(vitepress_route)],
             timeout=timeout_ms,
         )
         page.wait_for_timeout(350)
