@@ -149,3 +149,138 @@ def test_scripted_model_supports_exception_injection_and_records_invocations() -
     reply = bound.invoke("second attempt")
     assert reply.content == "recovered-response"
     assert len(fake_model.invocations) == 2
+
+
+def test_scripted_model_streams_incremental_chunks_and_preserves_metadata() -> None:
+    """验证配置 stream_chunk_size 后同步 stream 逐块产出文本并保留工具调用与用量元数据。"""
+    fake_model = ScriptedToolChatModel.from_messages(
+        [
+            AIMessage(
+                content="诊断根因完成！",
+                tool_calls=[
+                    {
+                        "name": "query_logs",
+                        "args": {"service": "checkout"},
+                        "id": "call_1",
+                        "type": "tool_call",
+                    }
+                ],
+                usage_metadata={
+                    "input_tokens": 12,
+                    "output_tokens": 7,
+                    "total_tokens": 19,
+                },
+            ),
+            RuntimeError("stream interrupted"),
+        ],
+        stream_chunk_size=3,
+    )
+    bound = fake_model.bind_tools([{"name": "query_logs"}])
+
+    chunks = list(bound.stream("排查延迟飙升"))
+    assert len(chunks) == 3
+    assert [chunk.content for chunk in chunks] == ["诊断根", "因完成", "！"]
+
+    merged = chunks[0]
+    for chunk in chunks[1:]:
+        merged = merged + chunk
+    assert merged.content == "诊断根因完成！"
+    assert merged.tool_calls == [
+        {
+            "name": "query_logs",
+            "args": {"service": "checkout"},
+            "id": "call_1",
+            "type": "tool_call",
+        }
+    ]
+    assert merged.usage_metadata == {
+        "input_tokens": 12,
+        "output_tokens": 7,
+        "total_tokens": 19,
+    }
+    assert len(fake_model.invocations) == 1
+
+    with pytest.raises(RuntimeError, match="stream interrupted"):
+        list(bound.stream("第二次调用触发异常"))
+    assert len(fake_model.invocations) == 2
+
+
+def test_scripted_model_default_stream_is_single_chunk_and_rejects_non_positive_chunk_size() -> (
+    None
+):
+    """验证默认 stream_chunk_size=None 保持单块向后兼容，非法分块大小立即报错。"""
+    default_model = ScriptedToolChatModel.from_messages([AIMessage(content="single-block")])
+    chunks = list(default_model.stream("ping"))
+    assert len(chunks) == 1
+    assert chunks[0].content == "single-block"
+
+    with pytest.raises(ValueError, match="stream_chunk_size"):
+        ScriptedToolChatModel.from_messages(
+            [AIMessage(content="x")],
+            stream_chunk_size=0,
+        )
+
+
+async def test_scripted_model_astreams_incremental_chunks_and_raises_injected_error() -> None:
+    """验证异步 astream 按分块切片输出并在异常项上先留痕再抛出。"""
+    fake_model = ScriptedToolChatModel.from_messages(
+        [
+            AIMessage(
+                content="ABCDEFGH",
+                tool_calls=[
+                    {
+                        "name": "fetch_metrics",
+                        "args": {"window": "5m"},
+                        "id": "call_async_1",
+                        "type": "tool_call",
+                    }
+                ],
+            ),
+            TimeoutError("async stream timeout"),
+        ],
+        stream_chunk_size=3,
+    )
+    bound = fake_model.bind_tools([{"name": "fetch_metrics"}])
+
+    chunks = [chunk async for chunk in bound.astream("异步排障")]
+    assert [chunk.content for chunk in chunks] == ["ABC", "DEF", "GH"]
+
+    merged = chunks[0]
+    for chunk in chunks[1:]:
+        merged = merged + chunk
+    assert merged.content == "ABCDEFGH"
+    assert merged.tool_calls[0]["name"] == "fetch_metrics"
+    assert merged.tool_calls[0]["args"] == {"window": "5m"}
+    assert len(fake_model.invocations) == 1
+
+    with pytest.raises(TimeoutError, match="async stream timeout"):
+        _ = [chunk async for chunk in bound.astream("第二次触发异常")]
+    assert len(fake_model.invocations) == 2
+
+
+def test_scripted_model_emits_incremental_chunks_in_langgraph_messages_stream() -> None:
+    """验证节点内调用 invoke 时，LangGraph stream_mode='messages' 可自动捕获增量分块。"""
+    from langgraph.graph import START, MessagesState, StateGraph
+
+    fake_model = ScriptedToolChatModel.from_messages(
+        [AIMessage(content="根因：连接池耗尽")],
+        stream_chunk_size=3,
+    )
+
+    def _diagnose(state: MessagesState) -> dict[str, list[AIMessage]]:
+        return {"messages": [fake_model.invoke(state["messages"])]}
+
+    graph = (
+        StateGraph(MessagesState)
+        .add_node("diagnose", _diagnose)
+        .add_edge(START, "diagnose")
+        .compile()
+    )
+    token_pieces = [
+        chunk.content
+        for chunk, _meta in graph.stream(
+            {"messages": [("user", "排查超时")]},
+            stream_mode="messages",
+        )
+    ]
+    assert token_pieces == ["根因：", "连接池", "耗尽"]
