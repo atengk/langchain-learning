@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling>=1.26.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lab-13-deep-agents"
+version = "0.1.0"
+description = "Lab 13：基于 deepagents 0.7+ 的多文件需求分析与设计文档生成（规划清单、沙箱权限、大输出落盘、Skills 与 LangGraph CompiledSubAgent）"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "deepagents>=0.7.0",
+  "langchain-learning",
+  "rich>=14.0.0",
+]
+
+[project.scripts]
+lab-13-deep-agent = "lab_13_deep_agents.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lab_13_deep_agents"]

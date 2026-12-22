@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="lab-13-deep-agent-arch" name="Lab 13 深度智能体（Deep Agent）分层架构与子图集成">
+    <mxGraphModel dx="1120" dy="660" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1080" pageHeight="612" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Layer 1: 主 Deep Agent 编排与规划层 (y=24, h=96) -->
+        <mxCell id="lane_main" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#eef2ff;strokeColor=#6366f1;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="24" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_main" value="01 主深度智能体&#xa;规划与渐进披露" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c7d2fe;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#312e81;" vertex="1" parent="lane_main">
+          <mxGeometry x="16" y="17" width="136" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="m1_skills" value="SkillsMiddleware 渐进式披露&#xa;目录暴露 -&gt; 按需 read_file 加载规范" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0e7ff;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#1e1b4b;" vertex="1" parent="lane_main">
+          <mxGeometry x="176" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="m2_agent" value="create_deep_agent + TodoList&#xa;smart 档编排 + opt-in write_todos" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#c7d2fe;strokeColor=#4338ca;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#1e1b4b;" vertex="1" parent="lane_main">
+          <mxGeometry x="462" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="m3_delegate" value="多阶段任务委派与交付收口&#xa;派发 task 校验并更新规划完成" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e0e7ff;strokeColor=#4f46e5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#1e1b4b;" vertex="1" parent="lane_main">
+          <mxGeometry x="748" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 2: 安全中间件与大输出驱逐层 (y=180, h=96, gap=60) -->
+        <mxCell id="lane_mw" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#ecfeff;strokeColor=#0891b2;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="180" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_mw" value="02 沙箱中间件&#xa;权限与大输出治理" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a5f3fc;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#164e63;" vertex="1" parent="lane_mw">
+          <mxGeometry x="16" y="17" width="136" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="w1_perm" value="FilesystemPermission 读写红线&#xa;deny write /inputs &amp; /skills，禁用 Shell" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cffafe;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#083344;" vertex="1" parent="lane_mw">
+          <mxGeometry x="176" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="w2_evict" value="大输出自动落盘驱逐 (200 tok)&#xa;超 800 字符自动转存 + offset 回读" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a5f3fc;strokeColor=#0e7490;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#083344;" vertex="1" parent="lane_mw">
+          <mxGeometry x="462" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="w3_submw" value="SubAgentMiddleware (task 路由)&#xa;按 subagent_type 隔离上下文与回传" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cffafe;strokeColor=#0891b2;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#083344;" vertex="1" parent="lane_mw">
+          <mxGeometry x="748" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 3: 双子代理协同执行层 (y=336, h=96, gap=60) -->
+        <mxCell id="lane_sub" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#ecfdf5;strokeColor=#059669;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="336" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_sub" value="03 双子代理&#xa;隔离协同层" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#a7f3d0;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_sub">
+          <mxGeometry x="16" y="17" width="136" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="s1_analyst" value="声明式 SubAgent (fast 档)&#xa;requirements_analyst 只读盘点输入" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fae5;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_sub">
+          <mxGeometry x="176" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="s2_logs" value="历史事故日志只读工具&#xa;fetch_historical_incident_logs (~3.5KB)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d1fae5;strokeColor=#059669;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#064e3b;" vertex="1" parent="lane_sub">
+          <mxGeometry x="462" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="s3_auditor" value="LangGraph CompiledSubAgent&#xa;inspect_sections -&gt; score_compliance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#bbf7d0;strokeColor=#047857;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#064e3b;" vertex="1" parent="lane_sub">
+          <mxGeometry x="748" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 4: POSIX 虚拟沙箱文件系统 (y=492, h=96, gap=60) -->
+        <mxCell id="lane_fs" value="" style="rounded=1;whiteSpace=wrap;html=1;container=1;collapsible=0;pointerEvents=0;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="492" width="1020" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_fs" value="04 虚拟沙箱&#xa;FilesystemBackend" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fde68a;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#78350f;" vertex="1" parent="lane_fs">
+          <mxGeometry x="16" y="17" width="136" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="f1_ro" value="/inputs/** 与 /skills/**（只读）&#xa;3 份工程输入 + tech-spec-writer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#78350f;" vertex="1" parent="lane_fs">
+          <mxGeometry x="176" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="f2_evict" value="/large_tool_results/**（可读写）&#xa;大输出驱逐落盘目录，支持 offset 回读" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#d97706;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#78350f;" vertex="1" parent="lane_fs">
+          <mxGeometry x="462" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="f3_out" value="/outputs/design-spec.md（可读写）&#xa;最终合规技术设计文档 + 100/100 通过" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fde68a;strokeColor=#b45309;fontFamily=Microsoft YaHei;fontSize=12;fontStyle=1;fontColor=#78350f;" vertex="1" parent="lane_fs">
+          <mxGeometry x="748" y="17" width="256" height="62" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 1 内部横连 -->
+        <mxCell id="e_m1_m2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="m1_skills" target="m2_agent">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m2_m3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=1.6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="m2_agent" target="m3_delegate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Corridor 1->2 纯竖向语义对齐连线（标签右偏防竖线压字） -->
+        <mxCell id="e_m1_w1" value="只读校验加载 SKILL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="m1_skills" target="w1_perm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m2_w2" value="工具调用与阈值治理" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="m2_agent" target="w2_evict">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m3_w3" value="派发隔离 task 委托" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="m3_delegate" target="w3_submw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Corridor 2->3 纯竖向语义对齐连线 -->
+        <mxCell id="e_w1_s1" value="仅放行只读工具集" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="w1_perm" target="s1_analyst">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_w2_s2" value="超阈值自动驱逐" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="w2_evict" target="s2_logs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_w3_s3" value="回传 structured_response" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#047857;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="w3_submw" target="s3_auditor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Corridor 3->4 纯竖向语义对齐连线 -->
+        <mxCell id="e_s1_f1" value="只读扫描输入与技能" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="s1_analyst" target="f1_ro">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s2_f2" value="落盘与 offset 回读" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="s2_logs" target="f2_evict">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s3_f3" value="核查 5 章节与 4 基线" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=1.6;fontFamily=Microsoft YaHei;fontSize=11;labelPosition=right;align=left;spacingLeft=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="s3_auditor" target="f3_out">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
