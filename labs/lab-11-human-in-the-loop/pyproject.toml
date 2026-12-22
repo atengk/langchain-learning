@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling>=1.26.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lab-11-human-in-the-loop"
+version = "0.1.0"
+description = "Lab 11：基于 LangGraph 1.3 interrupt(response_schema) 幂等拆分与 LangChain 1.7 HumanInTheLoopMiddleware 条件门控的生产变更审批修正"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "langchain-learning",
+  "rich>=14.0.0",
+]
+
+[project.scripts]
+lab-11-hitl = "lab_11_human_in_the_loop.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lab_11_human_in_the_loop"]
