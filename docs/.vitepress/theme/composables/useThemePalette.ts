@@ -55,7 +55,7 @@ export const THEME_PALETTES: ThemePalette[] = [
   },
 ]
 
-const STORAGE_KEY = 'zenith-theme-palette'
+const STORAGE_KEY = 'zenith-theme-palette-v2'
 const DEFAULT_PALETTE: ThemePaletteId = 'teal'
 
 // 全局单例响应式色盘状态
@@ -66,19 +66,9 @@ let isInitialized = false
  * 获取与操控全局强调色盘 Hook
  */
 export function useThemePalette() {
-  /**
-   * 应用指定的色盘方案到根节点
-   * @param id 目标色盘标识
-   */
-  const setPalette = (id: ThemePaletteId) => {
+  const applyPaletteToDom = (id: ThemePaletteId) => {
     currentPalette.value = id
     if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem(STORAGE_KEY, id)
-      } catch (e) {
-        // 本地存储异常静默兜底
-      }
-
       if (id === DEFAULT_PALETTE) {
         delete document.documentElement.dataset.themePalette
       } else {
@@ -88,19 +78,38 @@ export function useThemePalette() {
   }
 
   /**
-   * 初始化色盘配置（从持久化存储或默认值装配）
+   * 应用指定的色盘方案到根节点并持久化用户显式选择
+   * @param id 目标色盘标识
+   */
+  const setPalette = (id: ThemePaletteId) => {
+    applyPaletteToDom(id)
+    if (typeof window !== 'undefined') {
+      try {
+        if (id === DEFAULT_PALETTE) {
+          localStorage.removeItem(STORAGE_KEY)
+        } else {
+          localStorage.setItem(STORAGE_KEY, id)
+        }
+      } catch (e) {
+        // 本地存储异常静默兜底
+      }
+    }
+  }
+
+  /**
+   * 初始化色盘配置（仅恢复用户显式持久化过的非默认色盘，不向默认访问者写入缓存）
    */
   const initPalette = () => {
     if (typeof window === 'undefined') return
     try {
       const saved = localStorage.getItem(STORAGE_KEY) as ThemePaletteId | null
       if (saved && THEME_PALETTES.some((p) => p.id === saved)) {
-        setPalette(saved)
+        applyPaletteToDom(saved)
       } else {
-        setPalette(DEFAULT_PALETTE)
+        applyPaletteToDom(DEFAULT_PALETTE)
       }
     } catch (e) {
-      setPalette(DEFAULT_PALETTE)
+      applyPaletteToDom(DEFAULT_PALETTE)
     }
   }
 

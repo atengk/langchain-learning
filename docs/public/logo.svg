@@ -1,16 +1,61 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
   <defs>
-    <linearGradient id="lc-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0b2f33" />
-      <stop offset="100%" stop-color="#0f766e" />
+    <linearGradient id="lc-spine" x1="15%" y1="10%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#0f766e" />
+      <stop offset="100%" stop-color="#0d9488" />
+    </linearGradient>
+    <linearGradient id="lc-arc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14b8a6" />
+      <stop offset="100%" stop-color="#06b6d4" />
+    </linearGradient>
+    <linearGradient id="lc-node" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2dd4bf" />
+      <stop offset="100%" stop-color="#0891b2" />
     </linearGradient>
   </defs>
-  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#lc-bg)" />
-  <rect x="7" y="7" width="114" height="114" rx="27" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2" />
-  <path d="M 68 94 C 84 94 90 80 90 56" fill="none" stroke="#5eead4" stroke-width="6" stroke-linecap="round" opacity="0.45" />
-  <path d="M 40 66 C 40 44 56 36 82 36" fill="none" stroke="#2dd4bf" stroke-width="9" stroke-linecap="round" />
-  <path d="M 40 34 V 82 A 12 12 0 0 0 52 94 H 88" fill="none" stroke="#ffffff" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" />
-  <circle cx="40" cy="34" r="7.5" fill="#0b2f33" stroke="#ffffff" stroke-width="5" />
-  <circle cx="90" cy="36" r="8.5" fill="#2dd4bf" />
-  <circle cx="90" cy="94" r="7.5" fill="#ffffff" />
+
+  <!-- 外层几何六边状态环（留出交错开口形成链式拓扑张力） -->
+  <path
+    d="M 64 12 L 109 38 V 84"
+    fill="none"
+    stroke="url(#lc-arc)"
+    stroke-width="11"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M 101 96 L 64 116 L 19 90 V 44"
+    fill="none"
+    stroke="url(#lc-spine)"
+    stroke-width="11"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- 内层有向状态转移流（L 骨干与环路分支） -->
+  <path
+    d="M 44 40 V 76 A 10 10 0 0 0 54 86 H 82"
+    fill="none"
+    stroke="url(#lc-spine)"
+    stroke-width="10.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M 44 64 C 44 48 56 42 78 42"
+    fill="none"
+    stroke="url(#lc-arc)"
+    stroke-width="8.5"
+    stroke-linecap="round"
+  />
+
+  <!-- 三枚核心状态节点 -->
+  <circle cx="44" cy="36" r="8.5" fill="url(#lc-spine)" />
+  <circle cx="44" cy="36" r="3.5" fill="#ffffff" />
+
+  <circle cx="84" cy="42" r="9.5" fill="url(#lc-node)" />
+  <circle cx="84" cy="42" r="3.8" fill="#ffffff" />
+
+  <circle cx="86" cy="86" r="8.5" fill="url(#lc-arc)" />
+  <circle cx="86" cy="86" r="3.5" fill="#ffffff" />
 </svg>

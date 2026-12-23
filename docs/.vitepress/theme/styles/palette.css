@@ -15,6 +15,8 @@ html[data-theme-palette="teal"] {
   --vp-button-brand-bg: #0f766e;
   --vp-button-brand-hover-bg: #115e59;
   --vp-button-brand-active-bg: #134e4a;
+  --vp-home-hero-name-background: linear-gradient(120deg, #0f766e 18%, #0d9488 58%, #0891b2 100%);
+  --vp-home-hero-image-background-image: linear-gradient(-45deg, rgba(15, 118, 110, 0.3) 35%, rgba(6, 182, 212, 0.26) 65%);
 }
 
 html[data-theme-palette="teal"].dark {

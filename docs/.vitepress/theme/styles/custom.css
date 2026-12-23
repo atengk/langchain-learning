@@ -15,187 +15,78 @@ body, h1, h2, h3, h4, h5, h6, p, li {
   letter-spacing: 0.01em;
 }
 
-/* 首页 Hero 工程手册视觉体系（克制松石点阵网格，移除炫彩光晕与悬浮弹跳动画） */
+/* 首页 Hero 原生 VitePress 视觉微调（保持原生大字阶梯与开阔留白，配色统一为松石图谱） */
 :root {
-  --vp-home-hero-name-color: var(--vp-c-brand-1);
-  --vp-home-hero-name-background: none;
-  --vp-home-hero-image-background-image: none;
-  --vp-home-hero-image-filter: none;
-  --lc-hero-grid-dot: rgba(15, 23, 42, 0.06);
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #0f766e 18%, #0d9488 58%, #0891b2 100%);
+  --vp-home-hero-image-background-image: linear-gradient(-45deg, rgba(15, 118, 110, 0.3) 35%, rgba(6, 182, 212, 0.26) 65%);
+  --vp-home-hero-image-filter: blur(64px);
 }
 
 .dark {
-  --lc-hero-grid-dot: rgba(148, 163, 184, 0.08);
+  --vp-home-hero-name-background: linear-gradient(120deg, #2dd4bf 18%, #34d399 58%, #38bdf8 100%);
+  --vp-home-hero-image-background-image: linear-gradient(-45deg, rgba(45, 212, 191, 0.24) 35%, rgba(6, 182, 212, 0.22) 65%);
 }
 
-.VPHome {
-  position: relative;
-}
-
-.VPHome .VPHero {
-  position: relative;
-  padding-top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + 40px);
-  padding-bottom: 44px;
-  background-image: radial-gradient(var(--lc-hero-grid-dot) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
-
-.VPHome .VPHero.has-image .container {
-  text-align: left;
-}
-
-.VPHome .VPHero .main {
-  order: 1;
-}
-
-.VPHome .VPHero.has-image .name,
-.VPHome .VPHero.has-image .text,
-.VPHome .VPHero.has-image .tagline {
-  margin: 0;
-}
-
-.VPHome .VPHero.has-image .actions {
-  justify-content: flex-start;
-}
-
-.VPHome .VPHero .image {
-  order: 2;
-  margin: 28px 0 0;
-}
-
-.VPHome .VPHero .image-container {
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-  transform: none;
-}
-
-.hero-stack-eyebrow {
-  display: inline-flex;
-  align-items: center;
+/* 首页 Hero 中文排版行高保护（保留 VitePress 原生字号，避免笔画贴近） */
+.VPHero .heading {
   gap: 8px;
-  padding: 5px 12px;
-  margin-bottom: 14px;
-  border-radius: 999px;
-  font-family: var(--vp-font-family-mono);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--vp-c-brand-1);
-  background-color: var(--vp-c-brand-soft);
-  border: 1px solid color-mix(in oklab, var(--vp-c-brand-1) 24%, var(--vp-c-divider));
 }
 
-.hero-stack-eyebrow .eyebrow-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--vp-c-brand-1);
-  flex-shrink: 0;
+.VPHero .name,
+.VPHero .text {
+  line-height: 1.24 !important;
+}
+
+/* 首页 Hero 右侧主标尺寸与精致悬停反馈（克制无晃动，矢量按比例清晰放大） */
+.VPHero .image-src {
+  width: 176px;
+  height: 176px;
+  filter: drop-shadow(0 18px 34px rgba(15, 118, 110, 0.2));
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dark .VPHero .image-src {
+  filter: drop-shadow(0 18px 36px rgba(45, 212, 191, 0.18));
+}
+
+.VPHero .image-src:hover {
+  transform: translate(-50%, -50%) scale(1.03);
+}
+
+@media (min-width: 640px) {
+  .VPHero .image-src {
+    width: 216px;
+    height: 216px;
+  }
 }
 
 @media (min-width: 960px) {
-  .VPHome .VPHero {
-    padding-top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + 64px);
-    padding-bottom: 56px;
-  }
-
-  .VPHome .VPHero .container {
-    align-items: center;
-    gap: 40px;
-  }
-
-  .VPHome .VPHero .main {
-    max-width: 600px;
-  }
-
-  .VPHome .VPHero .image {
-    flex-grow: 1;
-    margin: 0;
-  }
-
-  .VPHome .VPHero .image-container {
-    max-width: 472px;
-    margin-left: auto;
+  .VPHero .image-src {
+    width: 256px;
+    height: 256px;
+    max-width: 288px !important;
+    max-height: 288px !important;
   }
 }
 
-.VPHero .heading {
-  gap: 6px;
-}
-
-.VPHero .name {
-  font-size: 14px !important;
-  line-height: 1.4 !important;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--vp-c-brand-1);
-  background: none !important;
-  -webkit-background-clip: initial !important;
-  background-clip: initial !important;
-  -webkit-text-fill-color: currentColor !important;
-}
-
-.VPHero .text {
-  font-size: clamp(28px, 3vw, 38px) !important;
-  line-height: 1.26 !important;
-  letter-spacing: -0.015em;
-  color: var(--vp-c-text-1);
-}
-
-.VPHero .tagline {
-  font-size: 16px !important;
-  line-height: 1.72 !important;
-  color: var(--vp-c-text-2);
-  max-width: 560px;
-  padding-top: 10px;
-}
-
-.VPHero .actions {
-  padding-top: 24px;
-}
-
-.VPHero .VPButton {
-  border-radius: 8px;
-  font-weight: 600;
-}
-
-.VPHero .image-bg {
-  display: none;
-}
-
-/* 首页工程支柱卡片（统一单色矢量图标盒子与精致描边） */
+/* 首页特性卡片（保留 VitePress 原生 4 列结构，升级单色矢量图标与精致边框） */
 .VPFeatures .VPFeature {
   border: 1px solid var(--vp-c-divider);
-  border-radius: 12px;
-  background-color: var(--vp-c-bg-soft);
   transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .VPFeatures .VPFeature .icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 9px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
   background-color: var(--vp-c-brand-soft);
   color: var(--vp-c-brand-1);
-  margin-bottom: 14px;
 }
 
 .VPFeatures .VPFeature .icon svg {
-  width: 20px;
-  height: 20px;
-}
-
-.VPFeatures .VPFeature .title {
-  font-size: 15.5px;
-  font-weight: 600;
-  line-height: 1.45;
-}
-
-.VPFeatures .VPFeature .details {
-  font-size: 13.5px;
-  line-height: 1.68;
-  padding-top: 6px;
+  width: 22px;
+  height: 22px;
 }
 
 @media (hover: hover) {
@@ -216,7 +107,6 @@ body, h1, h2, h3, h4, h5, h6, p, li {
 /* 顶栏 Logo 徽标清晰度微调 */
 .VPNavBarTitle .logo {
   height: 26px;
-  border-radius: 6px;
 }
 
 /* 正文插图清晰渲染与高清灯箱交互光标 */

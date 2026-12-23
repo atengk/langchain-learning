@@ -192,7 +192,7 @@ export default withPwa(defineConfig({
     ['meta', { property: 'og:description', content: '面向工程开发者的 LangChain、LangGraph、MCP 与 Deep Agents 渐进式 AI Agent 实战教程仓库' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     // 注入防闪烁 (Anti-FOUC) 极速色盘恢复内联脚本
-    ['script', {}, `(function(){try{var p=localStorage.getItem('zenith-theme-palette');if(p&&p!=='teal'){document.documentElement.dataset.themePalette=p;}}catch(e){}})();`],
+    ['script', {}, `(function(){try{var p=localStorage.getItem('zenith-theme-palette-v2');if(p&&p!=='teal'){document.documentElement.dataset.themePalette=p;}}catch(e){}})();`],
   ],
 
   themeConfig: {

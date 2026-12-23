@@ -33,7 +33,6 @@ import VpImage from './components/VpImage.vue'
 import VpVideo from './components/VpVideo.vue'
 import VpBilibili from './components/VpBilibili.vue'
 import VpYouTube from './components/VpYouTube.vue'
-import HomeCurriculum from './components/HomeCurriculum.vue'
 import { useCommandPalette } from './composables/useCommandPalette'
 import { useCodeFolding } from './composables/useCodeFolding'
 import { useThemePalette } from './composables/useThemePalette'
@@ -101,7 +100,6 @@ export default {
     app.component('VpVideo', VpVideo)
     app.component('VpBilibili', VpBilibili)
     app.component('VpYouTube', VpYouTube)
-    app.component('HomeCurriculum', HomeCurriculum)
   },
 } satisfies Theme
 
