@@ -1,5 +1,6 @@
 ---
 title: 03 · 三态人工审批、双重幂等与两段式 SSE 服务化
+sidebarTitle: 03 · 三态审批与两段式 SSE
 order: 3
 description: 打通 OpsPilot 三态强校验人工介入审批与重规划熔断、缓存并发锁加 SQLite 持久账本双重幂等执行、防污染长期记忆门控、Rich 实时流式终端、FastAPI 原生两段式 SSE 网关、零构建双模 Web 控制台以及同源 langgraph dev 入口。
 ---

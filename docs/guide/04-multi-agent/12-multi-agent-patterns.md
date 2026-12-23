@@ -1,5 +1,6 @@
 ---
 title: Lab 12 · 四大官方多智能体协作拓扑与子图隔离
+sidebarTitle: Lab 12 · 多智能体协作拓扑
 order: 12
 description: 基于 LangChain 1.7 与 LangGraph 1.3 官方现代原语，围绕同一技术方案评审微场景横向实证 Subagents-as-Tools、控制权移交（Handoff）、Router + Send 动态并行聚合与 Subgraphs 私有状态零泄漏。
 ---

@@ -1,5 +1,6 @@
 ---
 title: Lab 16 · FastAPI 原生 SSE 流式网关与 Redis 8 弹性护栏
+sidebarTitle: Lab 16 · SSE 网关与弹性护栏
 order: 16
 description: 结合 langgraph.json / langgraph dev 研发热重载入口与 FastAPI 0.168+ 原生 fastapi.sse 流式网关，集成公共 Redis 8 双模缓存、原子 Lua 滑动窗口限流、Idempotency-Key 幂等防重与边界安全加固。
 ---

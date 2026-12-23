@@ -1,5 +1,6 @@
 ---
 title: 02 · 5 节点主图与 Send 双并行隔离专家子图
+sidebarTitle: 02 · 主图编排与双并行子图
 order: 2
 description: 落地 OpsPilot 全异步 5 节点主干状态机、跨线程历史复盘语义回忆、Send 并行扇出双状态隔离编译子图（遥测 MCP+Middleware 与 Milvus 自反思 Agentic RAG），以及高能力档位受控应急方案规划。
 ---

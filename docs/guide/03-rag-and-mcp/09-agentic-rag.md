@@ -1,5 +1,6 @@
 ---
 title: Lab 09 · 自反思 Agentic RAG 状态机与零幻觉拒答
+sidebarTitle: Lab 09 · 自反思 Agentic RAG
 order: 9
 description: 基于独立企业数据合规与生产故障处置手册语料与公共 Milvus 混合检索底座，用 LangGraph 6 节点 StateGraph 实现相关性评分过滤、有界查询改写、纯确定性引用核验与越界提问诚实拒答熔断。
 ---

@@ -1,5 +1,6 @@
 ---
 title: Lab 05 · 多模式流式输出与自定义事件
+sidebarTitle: Lab 05 · 多模式流式输出
 order: 5
 description: 基于 LangGraph 1.3 四通道原生流式协议（messages、updates、tools、custom）构建实时进度日志排障终端，实战 get_stream_writer、ToolRuntime.emit_output_delta 与同步/异步双入口消费。
 ---

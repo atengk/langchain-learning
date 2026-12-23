@@ -1,5 +1,6 @@
 ---
 title: 第 4 篇 · 多智能体与 Deep Agents
+sidebarTitle: 第 4 篇 · 多智能体协作
 order: 40
 description: 从 LangGraph 1.3 强校验人工介入审批与幂等执行拆分，到四大官方多智能体协作拓扑与子图隔离，再到 Deep Agents 0.7 规划、沙箱文件系统与 Skills 集成。
 ---

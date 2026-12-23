@@ -1,5 +1,6 @@
 ---
 title: Lab 03 · 海量工具动态检索与模型智能路由
+sidebarTitle: Lab 03 · 工具检索与模型路由
 order: 3
 description: 基于 LangChain 1.7 ToolSearchMiddleware、ModelRouterMiddleware、@dynamic_prompt 与三层 RBAC 纵深防御，打造百工具 Ops 平台动态按需加载与双档智能路由 Agent。
 ---

@@ -1,5 +1,6 @@
 ---
 title: Lab 08 · Milvus 混合检索与百炼二阶段精排
+sidebarTitle: Lab 08 · Milvus 混合精排
 order: 8
 description: 复用公共双模 Milvus 存储工厂与模型工厂，围绕多版本 API 与架构规范问答微场景，实证两段式 Markdown 切分、标量版本过滤、稠密+稀疏原生 RRF 混合召回与阿里云百炼 gte-rerank-v2 二阶段精排。
 ---

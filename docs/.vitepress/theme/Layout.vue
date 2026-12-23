@@ -25,6 +25,7 @@ import VpZenHoverBar from './components/VpZenHoverBar.vue'
 import VpImageLightbox from './components/VpImageLightbox.vue'
 import VpTableDialog from './components/VpTableDialog.vue'
 import VpCodeDialog from './components/VpCodeDialog.vue'
+import HomeHeroStack from './components/HomeHeroStack.vue'
 import { useImageLightbox } from './composables/useImageLightbox'
 import { useCodeFolding } from './composables/useCodeFolding'
 import { useThemePalette } from './composables/useThemePalette'
@@ -169,6 +170,17 @@ if (showKeyboardShortcuts.value) {
     <template #layout-top>
       <VpBanner v-if="showBanner" />
       <ReadingProgressBar v-if="showReadingProgressBar" />
+    </template>
+
+    <template #home-hero-info-before>
+      <div class="hero-stack-eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true" />
+        <span>LangChain 1.7 · LangGraph 1.3 · Deep Agents 0.7 · MCP</span>
+      </div>
+    </template>
+
+    <template #home-hero-image>
+      <HomeHeroStack />
     </template>
 
     <template #doc-before>

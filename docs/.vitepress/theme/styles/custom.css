@@ -15,79 +15,208 @@ body, h1, h2, h3, h4, h5, h6, p, li {
   letter-spacing: 0.01em;
 }
 
-/* 首页 Hero 渐变微光视觉增强 */
+/* 首页 Hero 工程手册视觉体系（克制松石点阵网格，移除炫彩光晕与悬浮弹跳动画） */
 :root {
-  --vp-home-hero-image-background-image: linear-gradient(135deg, rgba(99, 102, 241, 0.35) 0%, rgba(236, 72, 153, 0.25) 50%, rgba(6, 182, 212, 0.3) 100%);
-  --vp-home-hero-image-filter: blur(52px);
+  --vp-home-hero-name-color: var(--vp-c-brand-1);
+  --vp-home-hero-name-background: none;
+  --vp-home-hero-image-background-image: none;
+  --vp-home-hero-image-filter: none;
+  --lc-hero-grid-dot: rgba(15, 23, 42, 0.06);
+}
+
+.dark {
+  --lc-hero-grid-dot: rgba(148, 163, 184, 0.08);
+}
+
+.VPHome {
+  position: relative;
+}
+
+.VPHome .VPHero {
+  position: relative;
+  padding-top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + 40px);
+  padding-bottom: 44px;
+  background-image: radial-gradient(var(--lc-hero-grid-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.VPHome .VPHero.has-image .container {
+  text-align: left;
+}
+
+.VPHome .VPHero .main {
+  order: 1;
+}
+
+.VPHome .VPHero.has-image .name,
+.VPHome .VPHero.has-image .text,
+.VPHome .VPHero.has-image .tagline {
+  margin: 0;
+}
+
+.VPHome .VPHero.has-image .actions {
+  justify-content: flex-start;
+}
+
+.VPHome .VPHero .image {
+  order: 2;
+  margin: 28px 0 0;
+}
+
+.VPHome .VPHero .image-container {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  transform: none;
+}
+
+.hero-stack-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  margin-bottom: 14px;
+  border-radius: 999px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-brand-soft);
+  border: 1px solid color-mix(in oklab, var(--vp-c-brand-1) 24%, var(--vp-c-divider));
+}
+
+.hero-stack-eyebrow .eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--vp-c-brand-1);
+  flex-shrink: 0;
+}
+
+@media (min-width: 960px) {
+  .VPHome .VPHero {
+    padding-top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + 64px);
+    padding-bottom: 56px;
+  }
+
+  .VPHome .VPHero .container {
+    align-items: center;
+    gap: 40px;
+  }
+
+  .VPHome .VPHero .main {
+    max-width: 600px;
+  }
+
+  .VPHome .VPHero .image {
+    flex-grow: 1;
+    margin: 0;
+  }
+
+  .VPHome .VPHero .image-container {
+    max-width: 472px;
+    margin-left: auto;
+  }
+}
+
+.VPHero .heading {
+  gap: 6px;
 }
 
 .VPHero .name {
-  background: linear-gradient(135deg, var(--vp-c-brand-1) 0%, #ec4899 50%, #8b5cf6 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vp-c-brand-1);
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  -webkit-text-fill-color: currentColor !important;
 }
 
-/* 首页 Hero 标题中文排版与行高优化：消除大字号行高不足导致的笔画碰撞与文字重叠 */
-.VPHero .heading {
-  gap: 8px;
-}
-
-.VPHero .name,
 .VPHero .text {
-  line-height: 1.28 !important;
+  font-size: clamp(28px, 3vw, 38px) !important;
+  line-height: 1.26 !important;
+  letter-spacing: -0.015em;
+  color: var(--vp-c-text-1);
 }
 
-/* 首页 Hero Logo 浮动动画与品牌光晕增强（全设备通用） */
-.VPHero .image-src {
-  filter: drop-shadow(0 16px 32px rgba(79, 70, 229, 0.28));
-  animation: hero-logo-float 5s ease-in-out infinite;
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+.VPHero .tagline {
+  font-size: 16px !important;
+  line-height: 1.72 !important;
+  color: var(--vp-c-text-2);
+  max-width: 560px;
+  padding-top: 10px;
 }
 
-.VPHero .image-src:hover {
-  transform: translate(-50%, -50%) scale(1.04) translateY(-4px);
+.VPHero .actions {
+  padding-top: 24px;
 }
 
-@keyframes hero-logo-float {
-  0%, 100% {
-    transform: translate(-50%, -50%) translateY(0);
-  }
-  50% {
-    transform: translate(-50%, -50%) translateY(-10px);
-  }
+.VPHero .VPButton {
+  border-radius: 8px;
+  font-weight: 600;
 }
 
-/* 仅在桌面宽屏（>= 960px）扩展容器与大图尺寸，移动端严格遵循 VitePress 默认流式占位防塌陷 */
-@media (min-width: 960px) {
-  .VPHero .image-container {
-    width: 100%;
-    max-width: 380px;
-    height: 100%;
-    max-height: 380px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .VPHero .image-src {
-    max-width: 320px !important;
-    max-height: 320px !important;
-  }
+.VPHero .image-bg {
+  display: none;
 }
 
-/* 首页特性卡片悬浮高光过渡 */
+/* 首页工程支柱卡片（统一单色矢量图标盒子与精致描边） */
 .VPFeatures .VPFeature {
-  border: 1px solid var(--vp-c-bg-soft);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background-color: var(--vp-c-bg-soft);
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.VPFeatures .VPFeature .icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  background-color: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+  margin-bottom: 14px;
+}
+
+.VPFeatures .VPFeature .icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.VPFeatures .VPFeature .title {
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.VPFeatures .VPFeature .details {
+  font-size: 13.5px;
+  line-height: 1.68;
+  padding-top: 6px;
 }
 
 @media (hover: hover) {
   .VPFeatures .VPFeature:hover {
     border-color: var(--vp-c-brand-1);
     transform: translateY(-2px);
-    box-shadow: 0 12px 24px -10px var(--vp-c-brand-soft);
+    box-shadow: 0 12px 24px -12px var(--vp-c-brand-soft);
   }
+}
+
+/* 左侧边栏单行精炼排版微调 */
+.VPSidebarItem.level-1 .text,
+.VPSidebarItem.level-2 .text {
+  line-height: 1.48;
+  font-size: 13.5px;
+}
+
+/* 顶栏 Logo 徽标清晰度微调 */
+.VPNavBarTitle .logo {
+  height: 26px;
+  border-radius: 6px;
 }
 
 /* 正文插图清晰渲染与高清灯箱交互光标 */

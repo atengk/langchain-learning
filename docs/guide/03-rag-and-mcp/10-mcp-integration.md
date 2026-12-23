@@ -1,5 +1,6 @@
 ---
 title: Lab 10 · 内置 langchain[mcp] 与双传输 FastMCP 桥接
+sidebarTitle: Lab 10 · 内置双传输 MCP
 order: 10
 description: 基于 LangChain 1.7 主包内置 langchain[mcp]（MCPAdapter 与 MCPToolArtifact）与 FastMCP 自建本地 stdio 只读 SQLite 资产库和网络 Streamable HTTP 工单服务端，实证路径安全校验、纯异步工具聚合、多服务命名空间前缀隔离与协议级错误容错自愈。
 ---

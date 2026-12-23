@@ -1,5 +1,6 @@
 ---
 title: Lab 02 · Middleware 生产护栏与上下文工程
+sidebarTitle: Lab 02 · 中间件护栏与上下文
 order: 2
 description: 基于 LangChain 1.7 内置与自定义 Middleware 构建金融/客服敏感工单洋葱护栏栈，实战 PII 脱敏阻断、重试与主备降级、长对话摘要与工具结果裁剪。
 ---

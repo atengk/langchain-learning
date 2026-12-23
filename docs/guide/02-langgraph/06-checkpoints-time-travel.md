@@ -1,5 +1,6 @@
 ---
 title: Lab 06 · 检查点持久化、时间旅行与 Functional API
+sidebarTitle: Lab 06 · 检查点与时间旅行
 order: 6
 description: 复用公共双模存储工厂 open_checkpointer（SqliteSaver↔PostgresSaver），实证 LangGraph 1.3 Durability 策略差异、get_state_history 与 update_state 历史分叉重放，并紧凑对照 Functional API（@entrypoint/@task）选型边界。
 ---

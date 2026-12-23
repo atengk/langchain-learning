@@ -1,5 +1,6 @@
 ---
 title: 第 1 篇 · LangChain v1 工程原语与单 Agent
+sidebarTitle: 第 1 篇 · 单 Agent 与原语
 order: 10
 description: 基于 LangChain 1.7 create_agent、强契约工具、结构化输出与 Middleware 构建可测试、可容错的生产级单智能体。
 ---

@@ -7,7 +7,7 @@
 
 import { ref, onMounted } from 'vue'
 
-export type ThemePaletteId = 'indigo' | 'emerald' | 'rose' | 'amber'
+export type ThemePaletteId = 'teal' | 'indigo' | 'emerald' | 'rose' | 'amber'
 
 export interface ThemePalette {
   id: ThemePaletteId
@@ -19,9 +19,16 @@ export interface ThemePalette {
 
 export const THEME_PALETTES: ThemePalette[] = [
   {
+    id: 'teal',
+    name: '松石图谱',
+    color: '#0f766e',
+    darkColor: '#2dd4bf',
+    description: '深青理性与工程手册的克制质感（默认）',
+  },
+  {
     id: 'indigo',
     name: '经典紫蓝',
-    color: '#6366f1',
+    color: '#4338ca',
     darkColor: '#818cf8',
     description: '理性与深邃的现代科技质感',
   },
@@ -49,7 +56,7 @@ export const THEME_PALETTES: ThemePalette[] = [
 ]
 
 const STORAGE_KEY = 'zenith-theme-palette'
-const DEFAULT_PALETTE: ThemePaletteId = 'indigo'
+const DEFAULT_PALETTE: ThemePaletteId = 'teal'
 
 // 全局单例响应式色盘状态
 const currentPalette = ref<ThemePaletteId>(DEFAULT_PALETTE)

@@ -1,5 +1,6 @@
 ---
 title: Lab 13 · 深度智能体（Deep Agent）规划、沙箱文件系统与 Skills 集成
+sidebarTitle: Lab 13 · 深度智能体与 Skills
 order: 13
 description: 基于 deepagents 0.7+（create_deep_agent）围绕多文件需求分析与设计文档生成微场景，完整演练 opt-in 规划清单、虚拟沙箱权限隔离、低阈值大输出自动落盘、Skills 渐进式披露与 LangGraph CompiledSubAgent 集成。
 ---

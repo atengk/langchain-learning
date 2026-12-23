@@ -10,7 +10,7 @@ import { defineConfig } from 'vitepress'
 import { withPwa } from '@vite-pwa/vitepress'
 import UnoCSS from 'unocss/vite'
 import { transformerTwoslash } from '@shikijs/vitepress-twoslash'
-import { getAutoSidebar } from './utils/sidebar'
+import { buildScopedSectionSidebars, getAutoSidebar } from './utils/sidebar'
 import { enhanceMarkdownTables } from './utils/markdown-tables'
 import { enhanceMarkdownCodeBlocks } from './utils/markdown-code-blocks'
 
@@ -91,7 +91,7 @@ export default withPwa(defineConfig({
       name: 'LangChain Learning - 生产级 AI Agent 实战教程',
       short_name: 'LangChain',
       description: '面向工程开发者的 LangChain、LangGraph、MCP 与 Deep Agents 渐进式实战教程',
-      theme_color: '#6366f1',
+      theme_color: '#0f766e',
       background_color: '#0f172a',
       display: 'standalone',
       orientation: 'portrait',
@@ -177,7 +177,7 @@ export default withPwa(defineConfig({
   },
 
   head: [
-    ['meta', { name: 'theme-color', content: '#6366f1' }],
+    ['meta', { name: 'theme-color', content: '#0f766e' }],
     ['link', { rel: 'icon', href: `${base}logo.svg` }],
     ['link', { rel: 'apple-touch-icon', href: `${base}logo.svg` }],
     ['meta', { name: 'mobile-web-app-capable', content: 'yes' }],
@@ -192,7 +192,7 @@ export default withPwa(defineConfig({
     ['meta', { property: 'og:description', content: '面向工程开发者的 LangChain、LangGraph、MCP 与 Deep Agents 渐进式 AI Agent 实战教程仓库' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     // 注入防闪烁 (Anti-FOUC) 极速色盘恢复内联脚本
-    ['script', {}, `(function(){try{var p=localStorage.getItem('zenith-theme-palette');if(p&&p!=='indigo'){document.documentElement.dataset.themePalette=p;}}catch(e){}})();`],
+    ['script', {}, `(function(){try{var p=localStorage.getItem('zenith-theme-palette');if(p&&p!=='teal'){document.documentElement.dataset.themePalette=p;}}catch(e){}})();`],
   ],
 
   themeConfig: {
@@ -282,6 +282,50 @@ export default withPwa(defineConfig({
     },
   },
 
+  // 跨分域边界页补齐连贯的上一篇 / 下一篇链路，确保全课程 28 页仍可一路顺读
+  transformPageData(pageData) {
+    const crossTrackLinks: Record<
+      string,
+      { prev?: false | { text: string; link: string }; next?: false | { text: string; link: string } }
+    > = {
+      'guide/getting-started.md': {
+        prev: false,
+        next: { text: '第 1 篇 · LangChain v1 原语与单 Agent', link: '/guide/01-foundations/' },
+      },
+      'guide/01-foundations/index.md': {
+        prev: { text: '环境准备与全景路线', link: '/guide/getting-started' },
+      },
+      'guide/02-langgraph/07-long-term-memory.md': {
+        next: { text: '第 3 篇 · Agentic RAG 与 MCP 生态', link: '/guide/03-rag-and-mcp/' },
+      },
+      'guide/03-rag-and-mcp/index.md': {
+        prev: { text: 'Lab 07 · 跨线程长期记忆 Store', link: '/guide/02-langgraph/07-long-term-memory' },
+      },
+      'guide/04-multi-agent/13-deep-agents.md': {
+        next: { text: '第 5 篇 · 可观测性、评测与服务化', link: '/guide/05-production/' },
+      },
+      'guide/05-production/index.md': {
+        prev: { text: 'Lab 13 · 深度智能体与 Skills', link: '/guide/04-multi-agent/13-deep-agents' },
+      },
+      'guide/05-production/16-serving-and-resilience.md': {
+        next: { text: '第 6 篇 · 综合实战 OpsPilot', link: '/guide/06-capstone/' },
+      },
+      'guide/06-capstone/index.md': {
+        prev: { text: 'Lab 16 · SSE 网关与弹性护栏', link: '/guide/05-production/16-serving-and-resilience' },
+      },
+    }
+
+    const linkOverride = crossTrackLinks[pageData.relativePath]
+    if (linkOverride) {
+      if (linkOverride.prev !== undefined && pageData.frontmatter.prev === undefined) {
+        pageData.frontmatter.prev = linkOverride.prev
+      }
+      if (linkOverride.next !== undefined && pageData.frontmatter.next === undefined) {
+        pageData.frontmatter.next = linkOverride.next
+      }
+    }
+  },
+
   locales: {
     root: {
       label: '简体中文',
@@ -290,24 +334,41 @@ export default withPwa(defineConfig({
       description: '面向工程开发者的 LangChain 与 LangGraph 生产级 AI Agent 渐进式实战教程',
       themeConfig: {
         nav: [
-          { text: '首页', link: '/' },
-          { text: '实战教程', link: '/guide/getting-started' },
-          { text: '工程参考', link: '/reference/env-contract' },
+          { text: '起步', link: '/guide/getting-started', activeMatch: '^/guide/getting-started' },
+          { text: '核心基础', link: '/guide/01-foundations/', activeMatch: '^/guide/(01-foundations|02-langgraph)/' },
+          { text: '检索与协作', link: '/guide/03-rag-and-mcp/', activeMatch: '^/guide/(03-rag-and-mcp|04-multi-agent)/' },
+          { text: '生产部署', link: '/guide/05-production/', activeMatch: '^/guide/05-production/' },
+          { text: '综合实战', link: '/guide/06-capstone/', activeMatch: '^/guide/06-capstone/' },
+          { text: '工程参考', link: '/reference/env-contract', activeMatch: '^/reference/' },
         ],
         sidebar: {
           ...getAutoSidebar({
             locale: 'root',
+            ignoreDirs: ['guide'],
             groupTitles: {
-              guide: '渐进式实战教程',
               reference: '工程参考与速查',
-              '01-foundations': '第 1 篇 · LangChain v1 工程原语与单 Agent',
-              '02-langgraph': '第 2 篇 · LangGraph 状态机内核与持久执行',
-              '03-rag-and-mcp': '第 3 篇 · Agentic RAG 与 MCP 工具生态',
-              '04-multi-agent': '第 4 篇 · 人工介入、多智能体与 Deep Agents',
-              '05-production': '第 5 篇 · 生产级可观测性、评测与服务化',
-              '06-capstone': '第 6 篇 · 综合实战 OpsPilot',
             },
           }),
+          ...buildScopedSectionSidebars(
+            'guide',
+            [
+              { dirs: ['01-foundations', '02-langgraph'] },
+              { dirs: ['03-rag-and-mcp', '04-multi-agent'] },
+              { dirs: ['05-production'] },
+              { dirs: ['06-capstone'] },
+            ],
+            {
+              locale: 'root',
+              groupTitles: {
+                '01-foundations': '第 1 篇 · 单 Agent 与原语',
+                '02-langgraph': '第 2 篇 · LangGraph 内核',
+                '03-rag-and-mcp': '第 3 篇 · RAG 与 MCP 生态',
+                '04-multi-agent': '第 4 篇 · 多智能体协作',
+                '05-production': '第 5 篇 · 观测、评测与服务化',
+                '06-capstone': '第 6 篇 · 综合实战 OpsPilot',
+              },
+            }
+          ),
         },
         editLink: {
           pattern: 'https://github.com/atengk/langchain-learning/edit/main/docs/:path',

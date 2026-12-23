@@ -1,91 +1,121 @@
 /**
- * 4 套高质感品牌强调色盘 CSS 变量契约
- * 覆盖主色、次主色、深色模式映射与品牌软背景
+ * 品牌强调色盘 CSS 变量契约（默认松石图谱，保留多套克制工程备选色盘）
+ * 覆盖主色、次主色、深色模式高对比度按钮映射与品牌软背景
  * @author Ateng
  * @since 2026-09-25
  */
 
-/* 1. 经典紫蓝 (Indigo - 默认基准) */
+/* 1. 松石图谱 (Teal - 默认基准) */
+html[data-theme-palette="teal"] {
+  --vp-c-brand-1: #0f766e;
+  --vp-c-brand-2: #115e59;
+  --vp-c-brand-3: #134e4a;
+  --vp-c-brand-soft: rgba(15, 118, 110, 0.11);
+  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-bg: #0f766e;
+  --vp-button-brand-hover-bg: #115e59;
+  --vp-button-brand-active-bg: #134e4a;
+}
+
+html[data-theme-palette="teal"].dark {
+  --vp-c-brand-1: #2dd4bf;
+  --vp-c-brand-2: #14b8a6;
+  --vp-c-brand-3: #0d9488;
+  --vp-c-brand-soft: rgba(45, 212, 191, 0.14);
+  --vp-button-brand-text: #042f2e;
+  --vp-button-brand-bg: #2dd4bf;
+  --vp-button-brand-hover-bg: #5eead4;
+  --vp-button-brand-active-bg: #14b8a6;
+}
+
+/* 2. 经典紫蓝 (Indigo) */
 html[data-theme-palette="indigo"] {
-  --vp-c-brand-1: #6366f1;
-  --vp-c-brand-2: #4f46e5;
-  --vp-c-brand-3: #4338ca;
-  --vp-c-brand-soft: rgba(99, 102, 241, 0.14);
-  --vp-home-hero-image-background-image: linear-gradient(135deg, rgba(99, 102, 241, 0.35) 0%, rgba(236, 72, 153, 0.25) 50%, rgba(6, 182, 212, 0.3) 100%);
+  --vp-c-brand-1: #4338ca;
+  --vp-c-brand-2: #3730a3;
+  --vp-c-brand-3: #312e81;
+  --vp-c-brand-soft: rgba(67, 56, 202, 0.11);
+  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-bg: #4338ca;
+  --vp-button-brand-hover-bg: #3730a3;
+  --vp-button-brand-active-bg: #312e81;
 }
 
 html[data-theme-palette="indigo"].dark {
   --vp-c-brand-1: #818cf8;
   --vp-c-brand-2: #6366f1;
   --vp-c-brand-3: #4f46e5;
-  --vp-c-brand-soft: rgba(129, 140, 248, 0.16);
+  --vp-c-brand-soft: rgba(129, 140, 248, 0.15);
+  --vp-button-brand-text: #0f172a;
+  --vp-button-brand-bg: #818cf8;
+  --vp-button-brand-hover-bg: #a5b4fc;
+  --vp-button-brand-active-bg: #6366f1;
 }
 
-/* 2. 极客翠绿 (Emerald) */
+/* 3. 极客翠绿 (Emerald) */
 html[data-theme-palette="emerald"] {
-  --vp-c-brand-1: #10b981;
-  --vp-c-brand-2: #059669;
-  --vp-c-brand-3: #047857;
-  --vp-c-brand-soft: rgba(16, 185, 129, 0.14);
-  --vp-home-hero-image-background-image: linear-gradient(135deg, rgba(16, 185, 129, 0.35) 0%, rgba(6, 182, 212, 0.25) 50%, rgba(59, 130, 246, 0.3) 100%);
+  --vp-c-brand-1: #047857;
+  --vp-c-brand-2: #065f46;
+  --vp-c-brand-3: #064e3b;
+  --vp-c-brand-soft: rgba(4, 120, 87, 0.11);
+  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-bg: #047857;
+  --vp-button-brand-hover-bg: #065f46;
+  --vp-button-brand-active-bg: #064e3b;
 }
 
 html[data-theme-palette="emerald"].dark {
   --vp-c-brand-1: #34d399;
   --vp-c-brand-2: #10b981;
   --vp-c-brand-3: #059669;
-  --vp-c-brand-soft: rgba(52, 211, 153, 0.16);
+  --vp-c-brand-soft: rgba(52, 211, 153, 0.15);
+  --vp-button-brand-text: #022c22;
+  --vp-button-brand-bg: #34d399;
+  --vp-button-brand-hover-bg: #6ee7b7;
+  --vp-button-brand-active-bg: #10b981;
 }
 
-html[data-theme-palette="emerald"] .VPHero .name {
-  background: linear-gradient(135deg, #10b981 0%, #06b6d4 50%, #3b82f6 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* 3. 潮流蔷薇 (Rose) */
+/* 4. 潮流蔷薇 (Rose) */
 html[data-theme-palette="rose"] {
-  --vp-c-brand-1: #f43f5e;
-  --vp-c-brand-2: #e11d48;
-  --vp-c-brand-3: #be123c;
-  --vp-c-brand-soft: rgba(244, 63, 94, 0.14);
-  --vp-home-hero-image-background-image: linear-gradient(135deg, rgba(244, 63, 94, 0.35) 0%, rgba(217, 70, 239, 0.25) 50%, rgba(249, 115, 22, 0.3) 100%);
+  --vp-c-brand-1: #be123c;
+  --vp-c-brand-2: #9f1239;
+  --vp-c-brand-3: #881337;
+  --vp-c-brand-soft: rgba(190, 18, 60, 0.11);
+  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-bg: #be123c;
+  --vp-button-brand-hover-bg: #9f1239;
+  --vp-button-brand-active-bg: #881337;
 }
 
 html[data-theme-palette="rose"].dark {
   --vp-c-brand-1: #fb7185;
   --vp-c-brand-2: #f43f5e;
   --vp-c-brand-3: #e11d48;
-  --vp-c-brand-soft: rgba(251, 113, 133, 0.16);
+  --vp-c-brand-soft: rgba(251, 113, 133, 0.15);
+  --vp-button-brand-text: #1f040b;
+  --vp-button-brand-bg: #fb7185;
+  --vp-button-brand-hover-bg: #fda4af;
+  --vp-button-brand-active-bg: #f43f5e;
 }
 
-html[data-theme-palette="rose"] .VPHero .name {
-  background: linear-gradient(135deg, #f43f5e 0%, #d946ef 50%, #f97316 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* 4. 典雅琥珀 (Amber) */
+/* 5. 典雅琥珀 (Amber) */
 html[data-theme-palette="amber"] {
-  --vp-c-brand-1: #d97706;
-  --vp-c-brand-2: #b45309;
-  --vp-c-brand-3: #92400e;
-  --vp-c-brand-soft: rgba(217, 119, 6, 0.14);
-  --vp-home-hero-image-background-image: linear-gradient(135deg, rgba(245, 158, 11, 0.35) 0%, rgba(239, 68, 68, 0.25) 50%, rgba(139, 92, 246, 0.3) 100%);
+  --vp-c-brand-1: #b45309;
+  --vp-c-brand-2: #92400e;
+  --vp-c-brand-3: #78350f;
+  --vp-c-brand-soft: rgba(180, 83, 9, 0.11);
+  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-bg: #b45309;
+  --vp-button-brand-hover-bg: #92400e;
+  --vp-button-brand-active-bg: #78350f;
 }
 
 html[data-theme-palette="amber"].dark {
   --vp-c-brand-1: #fbbf24;
   --vp-c-brand-2: #f59e0b;
   --vp-c-brand-3: #d97706;
-  --vp-c-brand-soft: rgba(251, 191, 36, 0.16);
-}
-
-html[data-theme-palette="amber"] .VPHero .name {
-  background: linear-gradient(135deg, #f59e0b 0%, #ef4444 50%, #8b5cf6 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  --vp-c-brand-soft: rgba(251, 191, 36, 0.15);
+  --vp-button-brand-text: #271202;
+  --vp-button-brand-bg: #fbbf24;
+  --vp-button-brand-hover-bg: #fcd34d;
+  --vp-button-brand-active-bg: #f59e0b;
 }

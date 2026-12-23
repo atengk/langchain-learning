@@ -1,5 +1,6 @@
 ---
 title: 第 6 篇 · 综合实战 OpsPilot
+sidebarTitle: 第 6 篇 · 综合实战 OpsPilot
 order: 60
 description: 将第 1–5 篇全部工程模式串联为 100% 仓库自包含的企业级研发故障应急与变更审批多智能体平台 OpsPilot，涵盖 Milvus 混合精排、共享 WAL 双传输 MCP、并行隔离子图、三态 HITL 审批、两段式 SSE 服务化与四维评测门禁。
 ---

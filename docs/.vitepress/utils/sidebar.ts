@@ -47,9 +47,17 @@ export interface AutoSidebarOptions {
 
 export interface MarkdownMeta {
   title?: string
+  sidebarTitle?: string
   order?: number
   hidden?: boolean
   collapsed?: boolean
+}
+
+export interface ScopedTrackDefinition {
+  /**
+   * 属于同一分域的二级目录名列表（如 ['01-foundations', '02-langgraph']）
+   */
+  dirs: string[]
 }
 
 /**
@@ -85,6 +93,8 @@ export function parseMarkdownMeta(filePath: string): MarkdownMeta {
             }
           } else if (key === 'title') {
             meta.title = val
+          } else if (key === 'sidebarTitle') {
+            meta.sidebarTitle = val
           } else if (key === 'hidden') {
             meta.hidden = val === 'true'
           } else if (key === 'collapsed') {
@@ -139,7 +149,7 @@ export function scanDirectory(
       const meta = parseMarkdownMeta(fullPath)
       if (meta.hidden) continue
 
-      const title = meta.title || baseName
+      const title = meta.sidebarTitle || meta.title || baseName
       const link = baseName === 'index' ? routePrefix : `${routePrefix}${baseName}`
       const order = meta.order !== undefined ? meta.order : 999
 
@@ -162,7 +172,7 @@ export function scanDirectory(
       const subItems = scanDirectory(fullPath, subRoutePrefix, options, hasIndex)
       if (subItems.length === 0 && !hasIndex) continue
 
-      const dirTitle = dirMeta.title || options.groupTitles?.[dirName] || dirName
+      const dirTitle = dirMeta.sidebarTitle || dirMeta.title || options.groupTitles?.[dirName] || dirName
       const dirOrder = dirMeta.order !== undefined ? dirMeta.order : 999
       const isCollapsed = dirMeta.collapsed !== undefined ? dirMeta.collapsed : (options.defaultCollapsed ?? false)
 
@@ -262,6 +272,82 @@ export function getAutoSidebar(options: AutoSidebarOptions = {}): DefaultTheme.S
     for (const [key, val] of Object.entries(options.overrides)) {
       if (!sidebarResult[key]) {
         sidebarResult[key] = val
+      }
+    }
+  }
+
+  return sidebarResult
+}
+
+/**
+ * 为教程大目录（如 docs/guide）按顶栏分域拆分为多套独立精简侧边栏
+ * 保持物理目录与既有 /guide/... URL 零变更，每个分域仅渲染所属篇章分组
+ *
+ * @param sectionName 顶层目录名（如 'guide'）
+ * @param tracks 分域目录分组定义列表
+ * @param options 自动侧边栏公共配置（如 groupTitles、defaultCollapsed）
+ * @returns 以各二级目录路由前缀为键的 SidebarMulti 映射
+ */
+export function buildScopedSectionSidebars(
+  sectionName: string,
+  tracks: ScopedTrackDefinition[],
+  options: AutoSidebarOptions = {}
+): DefaultTheme.SidebarMulti {
+  const rootDir = process.cwd()
+  const isRootLocale = !options.locale || options.locale === 'root'
+  const defaultSrcDir = isRootLocale ? 'docs' : `docs/${options.locale}`
+  let srcDir = path.resolve(rootDir, options.srcDir || defaultSrcDir)
+
+  if (!fs.existsSync(srcDir)) {
+    try {
+      const currentDir = path.dirname(fileURLToPath(import.meta.url))
+      const fallbackDir = path.resolve(currentDir, '..', options.srcDir || defaultSrcDir)
+      if (fs.existsSync(fallbackDir)) {
+        srcDir = fallbackDir
+      }
+    } catch {
+      // 保持当前 srcDir
+    }
+  }
+
+  const localePrefix = options.baseRoute !== undefined
+    ? options.baseRoute
+    : (isRootLocale ? '' : `/${options.locale}`)
+  const sectionDir = path.join(srcDir, sectionName)
+  const sidebarResult: DefaultTheme.SidebarMulti = {}
+
+  if (!fs.existsSync(sectionDir)) return sidebarResult
+
+  for (const track of tracks) {
+    const groups: DefaultTheme.SidebarItem[] = []
+
+    for (const dirName of track.dirs) {
+      const fullPath = path.join(sectionDir, dirName)
+      if (!fs.existsSync(fullPath)) continue
+
+      const subDirIndexPath = path.join(fullPath, 'index.md')
+      const hasIndex = fs.existsSync(subDirIndexPath)
+      const dirMeta = hasIndex ? parseMarkdownMeta(subDirIndexPath) : {}
+      if (dirMeta.hidden) continue
+
+      const subRoutePrefix = `${localePrefix}/${sectionName}/${dirName}/`
+      const subItems = scanDirectory(fullPath, subRoutePrefix, options, hasIndex)
+      if (subItems.length === 0 && !hasIndex) continue
+
+      const dirTitle = dirMeta.sidebarTitle || dirMeta.title || options.groupTitles?.[dirName] || dirName
+      const isCollapsed = dirMeta.collapsed !== undefined ? dirMeta.collapsed : (options.defaultCollapsed ?? false)
+
+      groups.push({
+        text: dirTitle,
+        ...(hasIndex ? { link: subRoutePrefix } : {}),
+        collapsed: isCollapsed,
+        ...(subItems.length > 0 ? { items: subItems } : {}),
+      })
+    }
+
+    if (groups.length > 0) {
+      for (const dirName of track.dirs) {
+        sidebarResult[`${localePrefix}/${sectionName}/${dirName}/`] = groups
       }
     }
   }

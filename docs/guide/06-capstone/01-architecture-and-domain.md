@@ -1,5 +1,6 @@
 ---
 title: 01 · 架构全景、运维语料与双传输 MCP 底座
+sidebarTitle: 01 · 架构全景与双 MCP 底座
 order: 1
 description: 确立 OpsPilot 综合实战四层架构与强类型领域契约，落地 7 篇运维语料入库 Milvus 混合精排向量知识库，以及共享 WAL SQLite 运行态的 Streamable HTTP 与本地 stdio 双传输 FastMCP 自举闭环。
 ---

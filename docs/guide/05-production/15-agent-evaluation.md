@@ -1,5 +1,6 @@
 ---
 title: Lab 15 · 四维自动化评测与模型 / Prompt A/B 基准
+sidebarTitle: Lab 15 · 四维自动化评测
 order: 15
 description: 基于官方 agentevals 四模式执行轨迹匹配、Pydantic 确定性终态与安全红线断言、固定高能力档位 Rubric 评测裁判与延迟/Token 统计，构建 qwen4-max ↔ qwen3.8-flash 及 Prompt v1/v2 的 CI 回归门禁。
 ---

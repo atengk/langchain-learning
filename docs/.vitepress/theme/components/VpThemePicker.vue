@@ -67,7 +67,7 @@ onUnmounted(() => {
       <span
         class="color-dot"
         :style="{
-          backgroundColor: THEME_PALETTES.find(p => p.id === currentPalette)?.color || '#6366f1'
+          backgroundColor: THEME_PALETTES.find(p => p.id === currentPalette)?.color || '#0f766e'
         }"
       />
     </button>

@@ -1,5 +1,6 @@
 ---
 title: 第 3 篇 · Agentic RAG 与 MCP 生态
+sidebarTitle: 第 3 篇 · RAG 与 MCP 生态
 order: 30
 description: 从 Milvus 标量过滤混合检索与百炼二阶段精排，到 LangGraph 自反思零幻觉 Agentic RAG 状态机，再到 LangChain 1.7 内置 langchain[mcp] 双传输工具桥接。
 ---

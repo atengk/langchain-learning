@@ -1,5 +1,6 @@
 ---
 title: 第 5 篇 · 生产级可观测性、评测与服务化
+sidebarTitle: 第 5 篇 · 观测、评测与服务化
 order: 50
 description: 从 Arize Phoenix 与 Langfuse v5 双隔离观测上下文与跨中断单 Trace 串联，到四维自动化基准评测与 CI 门禁，再到 FastAPI 原生 SSE 流式网关与 Redis 8 高并发弹性护栏。
 ---

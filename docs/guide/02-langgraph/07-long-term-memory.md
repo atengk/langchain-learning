@@ -1,5 +1,6 @@
 ---
 title: Lab 07 · 跨线程长期记忆 Store 与语义回忆
+sidebarTitle: Lab 07 · 跨线程长期记忆
 order: 7
 description: 在单张 LangGraph 1.3 状态机上协同挂载双模 Checkpointer 与启用向量索引的 Memory Store（sqlite-vec↔pgvector），实战三层命名空间隔离、Runtime 语义回忆与 ToolRuntime 幂等偏好更新。
 ---

@@ -1,12 +1,61 @@
 ---
 title: 环境准备与全景路线
 order: 1
+sidebar: false
 description: 配置 Python uv 与 VitePress 双栈开发环境，一图掌握 LangChain 大家族 16 个实验单元与 OpsPilot 综合实战路线。
 ---
 
 # 环境准备与全景路线
 
-本教程采用**单仓一体**架构：左侧边栏覆盖从第 1 篇到综合实战的完整课程体系，每个实验单元（Lab）均对应仓库 `labs/` 下独立可运行的 Python 工程，文档中的所有核心代码均直接切片引用自实测通过的源码文件。
+本教程采用**单仓一体**架构：顶栏按学习阶段划分为 **核心基础**、**检索与协作**、**生产部署** 与 **综合实战** 四个独立导航域，切入任一阶段后左侧仅展示该阶段的精简目录；每个实验单元（Lab）均对应仓库 `labs/` 下独立可运行的 Python 工程，文档中的所有核心代码均直接切片引用自实测通过的源码文件。
+
+## 分域课程入口
+
+<VpCardGrid cols="2">
+  <VpCard
+    title="第 1 篇 · 单 Agent 与原语"
+    desc="Lab 01–03：模型工厂、强契约工具、中间件护栏与动态路由。"
+    icon="i-lucide-cpu"
+    badge="核心基础"
+    link="/guide/01-foundations/"
+  />
+  <VpCard
+    title="第 2 篇 · LangGraph 状态机"
+    desc="Lab 04–07：StateGraph 编排、多模式流式、检查点时间旅行与长期记忆。"
+    icon="i-lucide-git-branch"
+    badge="核心基础"
+    link="/guide/02-langgraph/"
+  />
+  <VpCard
+    title="第 3 篇 · RAG 与 MCP 生态"
+    desc="Lab 08–10：Milvus 混合精排、自反思检索拒答与内置双传输 MCP。"
+    icon="i-lucide-database"
+    badge="检索与协作"
+    link="/guide/03-rag-and-mcp/"
+  />
+  <VpCard
+    title="第 4 篇 · 多智能体与 Deep Agents"
+    desc="Lab 11–13：人工介入审批、四大协作拓扑与深度智能体沙箱规划。"
+    icon="i-lucide-network"
+    badge="检索与协作"
+    link="/guide/04-multi-agent/"
+  />
+  <VpCard
+    title="第 5 篇 · 观测、评测与服务化"
+    desc="Lab 14–16：Phoenix / Langfuse 追踪、四维评测裁判与 FastAPI SSE 网关。"
+    icon="i-lucide-activity"
+    badge="生产部署"
+    link="/guide/05-production/"
+  />
+  <VpCard
+    title="第 6 篇 · 综合实战 OpsPilot"
+    desc="Capstone 01–04：企业级研发故障应急与变更审批多智能体平台全栈交付。"
+    icon="i-lucide-rocket"
+    badge="综合实战"
+    badgeType="info"
+    link="/guide/06-capstone/"
+  />
+</VpCardGrid>
 
 ## 课程全景思维导图
 

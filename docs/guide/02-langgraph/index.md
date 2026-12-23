@@ -1,5 +1,6 @@
 ---
 title: 第 2 篇 · LangGraph 状态机内核
+sidebarTitle: 第 2 篇 · LangGraph 状态机
 order: 20
 description: 深入 LangGraph 1.3 状态机编排、Command 动态路由、四通道原生流式输出、双模检查点时间旅行与跨线程长期记忆存储。
 ---

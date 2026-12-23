@@ -1,5 +1,6 @@
 ---
 title: Lab 14 · Arize Phoenix、Langfuse v5 断点串联与 OTel 可观测
+sidebarTitle: Lab 14 · 全链路可观测追踪
 order: 14
 description: 基于公共双隔离观测上下文（OpenInference + Langfuse v5），以发布前变更巡检与人工审批微场景实证慢节点耗时定位、瞬态重试追踪、跨中断单 Trace 串联与零外网 OTel 内存脱敏断言。
 ---

@@ -4,8 +4,8 @@
 
 ## 1. 信息架构与侧边栏契约
 
-- **双域分区**：全部课程正文收敛在 `docs/guide/` 共享同一套自动侧边栏（含 `getting-started.md` 与 `01-foundations/` ~ `06-capstone/`）；工程参考独立归入 `docs/reference/`。
-- **Frontmatter 与 `index.md`**：每篇文档显式声明数值 `order`（行内注释将被剥离）；子目录 `index.md` 自动绑定为分组自身 `link` 且跳过重复子节点。保留分组可见时勿在子目录 `index.md` 中设置 `hidden: true`（设置 `hidden: true` 会隐藏整组目录）。
+- **顶栏分域与独立精简侧栏（URL 零变更）**：全部课程正文保留在 `docs/guide/` 既有路径下（保持 `/guide/...` URL 零破坏），通过 `docs/.vitepress/config.ts` 与 `buildScopedSectionSidebars` 将顶栏拆为 6 个一键直达域——`起步`（`getting-started.md`，设置 `sidebar: false` 全宽展示）、`核心基础`（`01-foundations` + `02-langgraph`）、`检索与协作`（`03-rag-and-mcp` + `04-multi-agent`）、`生产部署`（`05-production`）、`综合实战`（`06-capstone`）与 `工程参考`（`docs/reference/`）。跨分域边界页由 `config.ts` 中 `transformPageData` 统一补齐 `prev` / `next` 链接，保持全课程无缝连贯顺读。
+- **Frontmatter、`sidebarTitle` 与 `index.md`**：每篇文档显式声明数值 `order`（行内注释将被剥离）；长标题页面必须同时声明精炼单行 `sidebarTitle`（供侧边栏单行展示，缺省回退 `title`），正文 H1 与 `title` 保持完整准确；子目录 `index.md` 自动绑定为分组自身 `link` 且跳过重复子节点。保留分组可见时勿在子目录 `index.md` 中设置 `hidden: true`（设置 `hidden: true` 会隐藏整组目录）。
 - **单一信源引用（SSOT）**：所有教程核心代码通过 VitePress 切片语法直接引用经测试通过的真实源码，禁止粘贴手写副本：
   ```markdown
   <<< @/../labs/lab-01-structured-agent/src/lab_01_structured_agent/agent.py#build-agent{1-3 python}[agent.py]

@@ -1,5 +1,6 @@
 ---
 title: Lab 11 · 人工介入（HITL）审批门控与幂等执行
+sidebarTitle: Lab 11 · 人工介入审批流
 order: 11
 description: 基于 LangGraph 1.3 原生 interrupt(response_schema) 强校验重填、独立幂等执行节点拆分与 LangChain 1.7 HumanInTheLoopMiddleware 条件门控，构建生产变更与高危操作审批闭环。
 ---

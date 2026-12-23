@@ -1,5 +1,6 @@
 ---
 title: 04 · 跨中断追踪、四维评测 CI 门禁与双模切换交付
+sidebarTitle: 04 · 观测评测与生产交付
 order: 4
 description: 打通 OpsPilot 跨人工介入中断的双隔离观测上下文串联（Arize Phoenix OpenInference 与 Langfuse v5）、6 用例四维自动化评测与 CI 退出码门禁（opspilot-eval），以及本地零依赖与外部 PostgreSQL / Milvus / Redis 8 的生产双模切换交付清单。
 ---

@@ -1,5 +1,6 @@
 ---
 title: Lab 01 · 工单智能分诊与结构化工具 Agent
+sidebarTitle: Lab 01 · 结构化工具 Agent
 order: 1
 description: 基于 LangChain 1.7 create_agent、模型工厂、强契约 @tool 与 ToolStrategy 打造可自恢复、可离线回归的生产级工单智能分诊 Agent。
 ---

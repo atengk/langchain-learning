@@ -1,5 +1,6 @@
 ---
 title: Lab 04 · StateGraph 编排、Command 路由与循环熔断
+sidebarTitle: Lab 04 · StateGraph 与路由
 order: 4
 description: 基于 LangGraph 1.3 StateGraph、operator.add Reducer、条件边与 Command(goto, update) 构建自动化 PR 变更审查与分级修复状态机，实证循环熔断防失控。
 ---
