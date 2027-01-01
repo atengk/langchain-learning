@@ -22,17 +22,17 @@
     "vue": "^3.5.13"
   },
   "devDependencies": {
-    "@iconify-json/lucide": "^1.2.140",
-    "@shikijs/vitepress-twoslash": "^4.5.0",
-    "@unocss/preset-icons": "^66.0.0",
-    "@unocss/preset-uno": "^66.0.0",
+    "@iconify-json/lucide": "^1.2.170",
+    "@shikijs/vitepress-twoslash": "^4.8.3",
+    "@unocss/preset-icons": "^66.15.0",
+    "@unocss/preset-uno": "^66.15.0",
     "@vite-pwa/vitepress": "^1.1.0",
     "markdown-it-mathjax3": "^4.3.2",
     "markmap-lib": "^0.18.12",
     "markmap-view": "^0.18.12",
     "mermaid": "^12.1.0",
     "typescript": "^5.7.3",
-    "unocss": "^66.0.0",
+    "unocss": "^66.15.0",
     "vitepress": "^1.6.3"
   }
 }
