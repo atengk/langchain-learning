@@ -30,7 +30,7 @@
     "markdown-it-mathjax3": "^4.3.2",
     "markmap-lib": "^0.18.12",
     "markmap-view": "^0.18.12",
-    "mermaid": "^12.1.0",
+    "mermaid": "^13.0.0",
     "typescript": "^5.7.3",
     "unocss": "^66.0.0",
     "vitepress": "^1.6.3"
